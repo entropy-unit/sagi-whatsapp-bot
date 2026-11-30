@@ -1,18 +1,16 @@
-// Password ekhane lekha nei, Env theke asche
+import { createAdminToken } from "../lib/auth.js";
+
 export default function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ success: false });
-
-  const { password } = req.body;
-  const realPass = process.env.ADMIN_PASS; // <-- Vercel Env
-  const tokenSecret = process.env.ADMIN_TOKEN || "saga-secret-123";
-
-  if (!realPass) return res.status(500).json({ success: false, message: "Admin not configured" });
-
-  if (password === realPass) {
-    // Token banacchi - eita diyei admin panel khulbe
-    const token = Buffer.from(tokenSecret + ":" + Date.now()).toString('base64');
-    return res.json({ success: true, token });
+  if (req.method !== "POST") return res.status(405).json({ success: false });
+  const { password } = req.body || {};
+  const realPass = process.env.ADMIN_PASS;
+  if (!realPass || !process.env.ADMIN_TOKEN_SECRET || process.env.ADMIN_TOKEN_SECRET.length < 32) {
+    return res.status(503).json({ success: false, message: "Admin authentication is not configured" });
   }
-
-  return res.json({ success: false, message: "Wrong Password" });
+  if (typeof password !== "string" || password !== realPass) return res.status(401).json({ success: false, message: "Wrong Password" });
+  try { return res.json({ success: true, token: createAdminToken() }); }
+  catch (error) {
+    console.error("Admin login error:", error.message);
+    return res.status(503).json({ success: false, message: "Admin authentication is not configured" });
+  }
 }
