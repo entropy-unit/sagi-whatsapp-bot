@@ -310,3 +310,84 @@ footer{background:rgba(1,2,6,.72);border-color:rgba(150,166,255,.14)}
 @media(prefers-reduced-motion:reduce){
   .hero:before,.hero:after{animation:none}
 }
+
+
+/* SAGA-SAGI AI — 3D Infinity Cosmos Background */
+body{position:relative;isolation:isolate}
+body:after{
+  content:"∞";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  left:50%;top:48%;
+  width:100vw;
+  text-align:center;
+  font-family:Arial,sans-serif;
+  font-size:clamp(280px,58vw,860px);
+  font-weight:900;
+  line-height:.72;
+  color:transparent;
+  -webkit-text-stroke:2px rgba(119,190,255,.15);
+  background:linear-gradient(115deg,rgba(169,108,255,.13),rgba(54,224,255,.12) 48%,rgba(255,83,207,.14));
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(94,114,255,.20)) drop-shadow(0 0 48px rgba(30,210,255,.12));
+  transform:translate(-50%,-50%) perspective(900px) rotateX(58deg) rotateZ(-12deg);
+  transform-origin:center;
+  opacity:.72;
+  animation:infinityDrift 18s ease-in-out infinite alternate;
+}
+@keyframes infinityDrift{
+  0%{transform:translate(-52%,-48%) perspective(900px) rotateX(58deg) rotateZ(-16deg) scale(.92)}
+  50%{transform:translate(-48%,-52%) perspective(900px) rotateX(52deg) rotateZ(-7deg) scale(1.04)}
+  100%{transform:translate(-50%,-49%) perspective(900px) rotateX(61deg) rotateZ(-13deg) scale(.97)}
+}
+/* Floating dimensional infinity sculptures around the hero */
+.hero:before,.hero:after{
+  content:"∞";
+  display:block;
+  width:auto;height:auto;
+  aspect-ratio:auto;
+  border-radius:0;
+  background:none;
+  font-family:Arial,sans-serif;
+  font-weight:900;
+  line-height:1;
+  color:transparent;
+  -webkit-text-stroke:2px rgba(119,218,255,.72);
+  filter:drop-shadow(0 0 5px rgba(90,210,255,.85)) drop-shadow(0 0 18px rgba(115,75,255,.68)) drop-shadow(0 15px 24px rgba(0,0,0,.8));
+  box-shadow:none;
+  animation:infinitySculpture 8s ease-in-out infinite;
+}
+.hero:before{
+  font-size:clamp(115px,19vw,245px);
+  right:1%;top:13%;
+  -webkit-text-stroke-color:rgba(89,224,255,.78);
+  background:linear-gradient(120deg,#b98aff,#39e8ff 52%,#ff62d8);
+  -webkit-background-clip:text;
+  background-clip:text;
+  opacity:.72;
+}
+.hero:after{
+  font-size:clamp(72px,11vw,142px);
+  left:2%;bottom:7%;
+  -webkit-text-stroke-color:rgba(255,105,220,.72);
+  background:linear-gradient(120deg,#ff70d8,#9e79ff 55%,#55eaff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  opacity:.62;
+  animation-delay:-3s;
+  animation-direction:reverse;
+}
+@keyframes infinitySculpture{
+  0%,100%{transform:translate3d(0,0,0) perspective(700px) rotateY(-18deg) rotateX(8deg) rotateZ(-8deg) scale(.96)}
+  50%{transform:translate3d(0,-20px,22px) perspective(700px) rotateY(18deg) rotateX(-8deg) rotateZ(7deg) scale(1.04)}
+}
+@media(max-width:760px){
+  body:after{font-size:88vw;opacity:.48;transform:translate(-50%,-50%) perspective(700px) rotateX(62deg) rotateZ(-12deg)}
+  .hero:before{right:-8%;top:10%;opacity:.42}
+  .hero:after{left:-8%;bottom:2%;opacity:.38}
+}
+@media(prefers-reduced-motion:reduce){
+  body:after,.hero:before,.hero:after{animation:none!important}
+}
