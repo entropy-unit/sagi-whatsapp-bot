@@ -18,8 +18,8 @@ export default async function handler(req, res) {
       const saved = await setJSON(`saga:license:${phone}`, created.license, { nx: true });
       license = saved === "OK" ? created.license : await getJSON(`saga:license:${phone}`);
       licenseFile = license?.licenseFile || created.licenseFile;
-      await addToIndex("saga:licenses:index", phone);
     }
+    await addToIndex("saga:licenses:index", phone);
     await setJSON(`saga:user:${phone}`, { ...user, status: "✅ Active - Approved" });
     return res.json({ success: true, license, licenseFile });
   } catch (error) {
