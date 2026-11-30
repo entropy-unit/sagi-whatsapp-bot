@@ -65,12 +65,12 @@
 <section id="verify" class="section">
   <div class="verify-box">
     <h2 data-en="🔐 Verify Your License" data-hi="🔐 लाइसेंस वेरिफाई करो">🔐 Verify Your License</h2>
-    <p data-en="Enter number & serial to check license." data-hi="नंबर और सीरियल डालकर लाइसेंस चेक करो।">Enter number & serial to check license.</p>
+    <p data-en="Customers: enter phone and serial. Owner: use the private Owner Key below." data-hi="ग्राहक: नंबर और सीरियल डालें। Owner: नीचे निजी Owner Key डालें।">Customers: enter phone and serial. Owner: use the private Owner Key below.</p>
     <input id="phone" placeholder="WhatsApp Number - 91XXXXXXXXXX">
     <input id="serial" placeholder="Phone Serial - Dial *#06#">
     <button class="btn-primary full" onclick="verifyLicense()"><span data-en="Verify License →" data-hi="वेरिफाई करो →">Verify License →</span></button>
     <div id="result"></div>
-    <small data-en="To know serial, dial: *#06#" data-hi="सीरियल जानने के लिए डायल करो: *#06#">To know serial, dial: *#06#</small>
+    <small data-en="Customers: To know serial, dial *#06#." data-hi="ग्राहक: सीरियल जानने के लिए *#06# डायल करें।">Customers: To know serial, dial *#06#.</small><div style="margin-top:22px;padding-top:18px;border-top:1px solid #333"><h3>👑 Owner Verification</h3><input id="ownerLicenseKey" type="password" autocomplete="off" placeholder="Owner Secret Key"><button class="btn-glass full" onclick="verifyOwnerLicense()">Verify Owner Key</button><div id="ownerResult" role="status"></div></div>
   </div>
 </section>
 
