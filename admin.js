@@ -76,8 +76,8 @@ async function renderUsers() {
     return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(u.serial) + '</td><td>' + escapeHtml(u.plan) +
       '</td><td>' + escapeHtml(u.status) + '</td><td>' +
-      '<button class="ok" onclick="approveUser(' + JSON.stringify(phone) + ')">Approve + Create License</button> ' +
-      '<button class="del" onclick="delUser(' + JSON.stringify(phone) + ')">Delete</button></td></tr>';
+      '<button class="ok" onclick="approveUser(' + "'"+escapeHtml(phone)+"'" + ')">Approve + Create License</button> ' +
+      '<button class="del" onclick="delUser(' + "'"+escapeHtml(phone)+"'" + ')">Delete</button></td></tr>';
   }).join("") || '<tr><td colspan="6">No registered users yet.</td></tr>';
 }
 async function approveUser(phone) {
@@ -114,8 +114,8 @@ async function renderLicenses() {
     return '<tr><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(item.serial) + '</td><td>' + escapeHtml(item.plan) +
       '</td><td>' + escapeHtml(item.expiry || item.status) + '</td><td>' +
-      '<button class="btn-glass" onclick="downloadSavedLicense(' + JSON.stringify(phone) + ')">license.json</button> ' +
-      '<button class="del" onclick="delLicense(' + JSON.stringify(phone) + ')">Delete</button></td></tr>';
+      '<button class="btn-glass" onclick="downloadSavedLicense(' + "'"+escapeHtml(phone)+"'" + ')">license.json</button> ' +
+      '<button class="del" onclick="delLicense(' + "'"+escapeHtml(phone)+"'" + ')">Delete</button></td></tr>';
   }).join("") || '<tr><td colspan="6">No licenses yet.</td></tr>';
 }
 async function addLicense() {
