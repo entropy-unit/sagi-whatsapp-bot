@@ -196,3 +196,5 @@ button.ok{background:rgba(74,222,128,.14);color:#bbf7d0;border:1px solid rgba(74
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+.field-label{display:block;margin:13px 0 3px;color:#cbd4ef;font-size:12px;font-weight:800;letter-spacing:.2px}
+.field-label+input,.field-label+select{margin-top:5px}
