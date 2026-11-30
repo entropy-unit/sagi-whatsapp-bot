@@ -32,15 +32,17 @@ async function login() {
       body: JSON.stringify({ password: pass })
     });
     const data = await res.json();
-    if (data.success) {
-      adminToken = data.token;
-      sessionStorage.setItem('saga_admin_token', adminToken);
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-      loadAll();
-    } else {
-      msg.textContent = "❌ Wrong Password!";
+    if (!res.ok || !data.success) {
+      // Show the real server response: 401 means wrong password;
+      // 503 means the Vercel authentication environment is not configured.
+      msg.textContent = "❌ " + (data.message || `Login failed (HTTP ${res.status})`);
+      return;
     }
+    adminToken = data.token;
+    sessionStorage.setItem('saga_admin_token', adminToken);
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    loadAll();
   } catch (e) {
     msg.textContent = "⚠️ Server not connected! Check Vercel API.";
   }
