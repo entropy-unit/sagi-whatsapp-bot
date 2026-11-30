@@ -1,5 +1,6 @@
 import { getJSON, setJSON, addToIndex } from "../lib/redis.js";
 import { requireAdmin } from "../lib/auth.js";
+import { createLicenseRecord } from "../lib/license.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
@@ -8,20 +9,19 @@ export default async function handler(req, res) {
     const { name, phone, serial, plan } = req.body || {};
     const cleanPhone = String(phone || "").trim();
     const cleanSerial = String(serial || "").trim();
-    if (!/^\+?[0-9]{8,15}$/.test(cleanPhone) || !cleanSerial) return res.status(400).json({ success: false, message: "Valid phone & serial required" });
+    if (!/^\+?[0-9]{8,15}$/.test(cleanPhone) || cleanSerial.length < 4 || cleanSerial.length > 80) {
+      return res.status(400).json({ success: false, message: "Valid phone & serial required" });
+    }
     if (await getJSON(`saga:license:${cleanPhone}`)) return res.status(409).json({ success: false, message: "License already exists!" });
-    const selectedPlan = String(plan || "Lifetime");
-    const monthly = selectedPlan === "1 Month";
-    const expiresAt = monthly ? Date.now() + 30 * 24 * 60 * 60 * 1000 : null;
-    const license = { name: String(name || "Customer").trim().slice(0, 100), phone: cleanPhone, serial: cleanSerial, plan: selectedPlan, status: "✅ Active", expiry: monthly ? "30 Days" : "Lifetime", expiresAt, date: new Date().toISOString() };
-    const saved = await setJSON(`saga:license:${cleanPhone}`, license, { nx: true });
+    const created = createLicenseRecord({ name, phone: cleanPhone, serial: cleanSerial, plan: plan || "Lifetime" });
+    const saved = await setJSON(`saga:license:${cleanPhone}`, created.license, { nx: true });
     if (saved !== "OK") return res.status(409).json({ success: false, message: "License already exists!" });
     await addToIndex("saga:licenses:index", cleanPhone);
     const user = await getJSON(`saga:user:${cleanPhone}`);
     if (user) await setJSON(`saga:user:${cleanPhone}`, { ...user, status: "✅ Active - Approved" });
-    return res.status(201).json({ success: true, license });
+    return res.status(201).json({ success: true, license: created.license, licenseFile: created.licenseFile });
   } catch (error) {
     console.error("Add license error:", error.message);
-    return res.status(500).json({ success: false, message: "Could not add license" });
+    return res.status(500).json({ success: false, message: error.message === "LICENSE_SIGNING_SECRET must contain at least 32 characters" ? error.message : "Could not add license" });
   }
 }
