@@ -89,9 +89,11 @@ async function renderUsers() {
 
 async function approveUser(phone) {
   try {
-    await fetch('/api/admin-approve', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone }) });
-    renderUsers();
-    renderLicenses();
+    const res = await fetch('/api/admin-approve', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone }) });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Approval failed");
+    await renderUsers();
+    await renderLicenses();
     alert("✅ Approved: " + phone);
   } catch (e) { alert("Server Error!"); }
 }
@@ -99,9 +101,11 @@ async function approveUser(phone) {
 async function delUser(phone) {
   if (!confirm("Delete this user?")) return;
   try {
-    await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'user' }) });
-    renderUsers();
-    renderLicenses();
+    const res = await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'user' }) });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Delete failed");
+    await renderUsers();
+    await renderLicenses();
   } catch (e) { alert("Server Error!"); }
 }
 
@@ -133,11 +137,13 @@ async function addLicense() {
   const plan = document.getElementById('aPlan').value;
   if (!phone || !serial) { alert("Enter Phone & Serial!"); return; }
   try {
-    await fetch('/api/admin-add', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, phone, serial, plan }) });
+    const res = await fetch('/api/admin-add', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, phone, serial, plan }) });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Could not add license");
     document.getElementById('aName').value = '';
     document.getElementById('aPhone').value = '';
     document.getElementById('aSerial').value = '';
-    renderLicenses();
+    await renderLicenses();
     alert("✅ License Added!");
   } catch (e) { alert("Server Error! Check API."); }
 }
@@ -145,8 +151,10 @@ async function addLicense() {
 async function delLicense(phone) {
   if (!confirm("Delete this license?")) return;
   try {
-    await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'license' }) });
-    renderLicenses();
+    const res = await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'license' }) });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Delete failed");
+    await renderLicenses();
   } catch (e) { alert("Server Error!"); }
 }
 
