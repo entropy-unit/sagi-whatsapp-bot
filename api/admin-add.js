@@ -1,4 +1,4 @@
-import { getJSON, setJSON, addToIndex } from "../lib/redis.js";
+import { getJSON, setJSON, addToIndex, deleteKey } from "../lib/redis.js";
 import { requireAdmin } from "../lib/auth.js";
 import { createLicenseRecord } from "../lib/license.js";
 
@@ -16,7 +16,12 @@ export default async function handler(req, res) {
     const created = createLicenseRecord({ name, phone: cleanPhone, serial: cleanSerial, plan: plan || "Lifetime" });
     const saved = await setJSON(`saga:license:${cleanPhone}`, created.license, { nx: true });
     if (saved !== "OK") return res.status(409).json({ success: false, message: "License already exists!" });
-    await addToIndex("saga:licenses:index", cleanPhone);
+    try {
+      await addToIndex("saga:licenses:index", cleanPhone);
+    } catch (indexError) {
+      await deleteKey(`saga:license:${cleanPhone}`);
+      throw indexError;
+    }
     const user = await getJSON(`saga:user:${cleanPhone}`);
     if (user) await setJSON(`saga:user:${cleanPhone}`, { ...user, status: "✅ Active - Approved" });
     return res.status(201).json({ success: true, license: created.license, licenseFile: created.licenseFile });
