@@ -3,16 +3,17 @@ import { getJSON } from "../lib/redis.js";
 
 function matchesSecret(input, expected) {
   if (typeof input !== "string" || typeof expected !== "string") return false;
-  const a = Buffer.from(input);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Ignore accidental whitespace around a key pasted into Vercel or the form.
+  const a = Buffer.from(input.trim());
+  const b = Buffer.from(expected.trim());
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
 }
 
 export default async function handler(req, res) {
   if (req.method === "POST") {
     const ownerKey = req.body?.ownerKey;
     const expectedKey = process.env.OWNER_LICENSE_KEY;
-    if (!expectedKey || expectedKey.length < 32) return res.status(503).json({ success: false, message: "Owner license key is not configured" });
+    if (!expectedKey || expectedKey.trim().length < 32) return res.status(503).json({ success: false, message: "Owner license key is not configured" });
     if (!matchesSecret(ownerKey, expectedKey)) return res.status(401).json({ success: false, message: "Invalid Owner Key" });
     return res.json({ success: true, owner: true, user: { name: "OWNER - SAGA SAGI", plan: "Lifetime", status: "Permanent" } });
   }
