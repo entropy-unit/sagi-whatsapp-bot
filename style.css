@@ -391,3 +391,263 @@ body:after{
 @media(prefers-reduced-motion:reduce){
   body:after,.hero:before,.hero:after{animation:none!important}
 }
+
+
+/* =========================================================
+   SAGA-SAGI — Liquid Glass UI refresh
+   Keeps the existing black / purple / cyan / pink palette.
+   Foreground surfaces move naturally; the Infinity wall stays fixed.
+   ========================================================= */
+
+:root {
+  --lg-surface: rgba(13, 15, 29, .48);
+  --lg-surface-strong: rgba(11, 13, 25, .70);
+  --lg-rim: rgba(210, 225, 255, .22);
+  --lg-rim-soft: rgba(210, 225, 255, .12);
+  --lg-highlight: rgba(255, 255, 255, .13);
+  --lg-shadow: 0 22px 60px rgba(0, 0, 0, .34);
+  --lg-blur: blur(24px) saturate(175%);
+}
+
+/* The 3D Infinity wall is a fixed backdrop, never scrolls or drifts. */
+body:after {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) perspective(900px) rotateX(58deg) rotateZ(-12deg) !important;
+  animation: none !important;
+  will-change: auto !important;
+}
+
+/* Shared liquid-glass surface language. */
+nav,
+.card,
+.price-card,
+.contact-card,
+.verify-box,
+.register-box,
+.contact-form,
+.login-box,
+.panel,
+.chat-bubble,
+.modal-box,
+.steps,
+.upload-label,
+.upi-box,
+.close,
+.lang-btn,
+.admin-btn,
+.btn-glass,
+.glass,
+.glass-strong {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1px 0 var(--lg-highlight),
+    inset 0 0 0 1px rgba(255,255,255,.035),
+    inset 0 -1px 0 rgba(0,0,0,.20),
+    var(--lg-shadow);
+}
+
+/* Navbar: floating translucent pane, without changing its colors. */
+nav {
+  background: linear-gradient(135deg, rgba(24, 26, 46, .58), rgba(7, 9, 18, .48)) !important;
+  border-color: rgba(190, 205, 255, .24) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 0 0 1px rgba(255,255,255,.035),
+    0 18px 48px rgba(0,0,0,.34),
+    0 0 28px rgba(105,85,255,.07) !important;
+}
+
+/* Glass cards and panels. */
+.card,
+.price-card,
+.contact-card,
+.verify-box,
+.register-box,
+.contact-form,
+.login-box,
+.panel,
+html body .admin-wrap .panel,
+html body .admin-wrap .login-box {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.105), rgba(255,255,255,.025) 42%, rgba(8,10,22,.30)),
+    var(--lg-surface) !important;
+  border-color: rgba(190,205,255,.20) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 1px 0 0 rgba(255,255,255,.045),
+    inset 0 -1px 0 rgba(0,0,0,.22),
+    0 22px 58px rgba(0,0,0,.34),
+    0 0 26px rgba(108,86,255,.055) !important;
+}
+
+/* A subtle reflective edge on the main content cards. */
+.card:before,
+.price-card:before,
+.contact-card:before {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.15), transparent 30%, transparent 68%, rgba(80,220,255,.065)) !important;
+  opacity: .72 !important;
+}
+
+/* Keep the existing purple / cyan / pink accents on buttons. */
+.btn-glass,
+.lang-btn,
+.admin-btn,
+.close,
+.upi-box button {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.035)) !important;
+  border-color: rgba(205,215,255,.25) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.20),
+    inset 0 0 0 1px rgba(255,255,255,.035),
+    0 10px 28px rgba(0,0,0,.24) !important;
+}
+
+.btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    0 12px 34px rgba(113,62,255,.28),
+    0 0 24px rgba(0,205,255,.08) !important;
+}
+
+.btn-glass:hover,
+.lang-btn:hover,
+.admin-btn:hover,
+.close:hover,
+.upi-box button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(103,232,249,.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.23),
+    0 14px 32px rgba(0,0,0,.30),
+    0 0 22px rgba(55,210,255,.09) !important;
+}
+
+/* Inputs: translucent glass, readable on the existing dark theme. */
+input,
+select {
+  background: rgba(5, 7, 17, .46) !important;
+  border: 1px solid rgba(190,205,255,.19) !important;
+  border-radius: 15px !important;
+  box-shadow:
+    inset 0 1px 5px rgba(0,0,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.045) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+input:focus,
+select:focus {
+  background: rgba(9, 12, 27, .64) !important;
+  border-color: rgba(103,232,249,.58) !important;
+  box-shadow:
+    0 0 0 3px rgba(103,232,249,.10),
+    0 0 22px rgba(103,232,249,.08),
+    inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+/* Table surfaces in the Admin panel. */
+html body .admin-wrap table {
+  border-collapse: separate !important;
+  border-spacing: 0 7px !important;
+}
+html body .admin-wrap th {
+  background: rgba(255,255,255,.055) !important;
+  border-bottom: 1px solid rgba(190,205,255,.16) !important;
+}
+html body .admin-wrap td {
+  background: rgba(255,255,255,.025);
+  border-bottom: 1px solid rgba(190,205,255,.09) !important;
+}
+html body .admin-wrap tr td:first-child,
+html body .admin-wrap tr th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+html body .admin-wrap tr td:last-child,
+html body .admin-wrap tr th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+/* Modal and payment details use the same glass material. */
+.modal-box {
+  background:
+    linear-gradient(145deg, rgba(35,32,62,.82), rgba(5,8,18,.82)) !important;
+  border-color: rgba(205,215,255,.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 30px 90px rgba(0,0,0,.58),
+    0 0 42px rgba(115,80,255,.10) !important;
+}
+.steps,
+.upload-label,
+.upi-box {
+  background: rgba(255,255,255,.045) !important;
+  border-color: rgba(190,205,255,.16) !important;
+}
+
+/* Keep foreground motion subtle; nothing here moves the fixed Infinity wall. */
+.card,
+.price-card,
+.contact-card,
+.btn-primary,
+.btn-glass,
+.lang-btn,
+.admin-btn {
+  transition:
+    transform .24s ease,
+    border-color .24s ease,
+    box-shadow .24s ease,
+    background .24s ease !important;
+}
+.card:hover,
+.price-card:hover,
+.contact-card:hover {
+  transform: translateY(-5px) !important;
+}
+
+/* On phones, reduce blur cost while preserving the glass look. */
+@media (max-width: 760px) {
+  nav {
+    background: rgba(8,10,22,.72) !important;
+  }
+  .card,
+  .price-card,
+  .contact-card,
+  .verify-box,
+  .register-box,
+  .contact-form,
+  .login-box,
+  .panel,
+  .modal-box {
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+  body:after {
+    font-size: 88vw;
+    opacity: .48;
+    transform: translate(-50%, -50%) perspective(700px) rotateX(62deg) rotateZ(-12deg) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:after {
+    animation: none !important;
+  }
+  .card,
+  .price-card,
+  .contact-card,
+  .btn-primary,
+  .btn-glass,
+  .lang-btn,
+  .admin-btn {
+    transition: none !important;
+  }
+}
