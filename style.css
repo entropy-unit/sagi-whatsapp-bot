@@ -651,3 +651,29 @@ html body .admin-wrap tr th:last-child {
     transition: none !important;
   }
 }
+
+
+/* SAGI mascot placement — homepage hero companion */
+.hero{position:relative;isolation:isolate;padding-right:clamp(260px,29vw,350px);text-align:left;min-height:650px}
+.hero>.badge,.hero>h1,.hero>p,.hero>.hero-btns,.hero>.trust,.hero>.bot-preview,.hero>.stats{position:relative;z-index:2}
+.hero>h1{max-width:760px}
+.hero>p{margin-left:0;margin-right:0;max-width:650px}
+.hero .hero-btns,.hero .bot-preview,.hero .stats{justify-content:flex-start}
+.sagi-mascot{
+  position:absolute;z-index:1;right:-12px;top:48%;transform:translateY(-50%);
+  width:clamp(245px,31vw,365px);height:auto;max-height:610px;object-fit:contain;
+  pointer-events:none;user-select:none;
+  mix-blend-mode:screen;
+  filter:drop-shadow(0 18px 38px rgba(0,0,0,.38)) drop-shadow(0 0 24px rgba(161,104,255,.18));
+}
+@media(max-width:760px){
+  .hero{padding:72px 20px 48px;text-align:center;min-height:unset}
+  .hero>p{margin-left:auto;margin-right:auto}
+  .hero .hero-btns,.hero .bot-preview,.hero .stats{justify-content:center}
+  .sagi-mascot{
+    position:relative;display:block;top:auto;right:auto;transform:none;
+    width:min(72vw,300px);max-height:440px;margin:22px auto -8px;
+    opacity:.96;
+  }
+}
+@media(prefers-reduced-motion:reduce){.sagi-mascot{transition:none}}
