@@ -31,9 +31,15 @@ async function apiJson(url, options = {}) {
   const data = await response.json().catch(() => ({}));
   if (response.status === 401) {
     logout();
-    throw new Error("Session expired. Please login again.");
+    const error = new Error(data.message || "Session expired. Please login again.");
+    error.status = 401;
+    throw error;
   }
-  if (!response.ok || !data.success) throw new Error(data.message || "Request failed (HTTP " + response.status + ")");
+  if (!response.ok || !data.success) {
+    const error = new Error(data.message || "Request failed (HTTP " + response.status + ")");
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 async function login() {
@@ -57,15 +63,18 @@ async function login() {
   }
 }
 async function loadAll() {
-  try {
-    await Promise.all([renderUsers(), renderLicenses()]);
-    return true;
-  } catch (error) {
-    const message = escapeHtml(error.message);
-    document.getElementById("userList").innerHTML = '<tr><td colspan="6">' + message + '</td></tr>';
-    document.getElementById("list").innerHTML = '<tr><td colspan="6">' + message + '</td></tr>';
-    return false;
-  }
+  const results = await Promise.allSettled([renderUsers(), renderLicenses()]);
+  let authorized = true;
+  const targets = ["userList", "list"];
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      const error = result.reason;
+      document.getElementById(targets[index]).innerHTML =
+        '<tr><td colspan="6">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
+      if (error.status === 401) authorized = false;
+    }
+  });
+  return authorized;
 }
 async function renderUsers() {
   const data = await apiJson("/api/admin-users", { headers: authHeaders() });
@@ -76,8 +85,8 @@ async function renderUsers() {
     return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(u.serial) + '</td><td>' + escapeHtml(u.plan) +
       '</td><td>' + escapeHtml(u.status) + '</td><td>' +
-      '<button class="ok" onclick="approveUser(' + "'"+escapeHtml(phone)+"'" + ')">Approve + Create License</button> ' +
-      '<button class="del" onclick="delUser(' + "'"+escapeHtml(phone)+"'" + ')">Delete</button></td></tr>';
+      '<button class="ok" onclick="approveUser(' + "'" + escapeHtml(phone) + "'" + ')">Approve + Create License</button> ' +
+      '<button class="del" onclick="delUser(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
   }).join("") || '<tr><td colspan="6">No registered users yet.</td></tr>';
 }
 async function approveUser(phone) {
@@ -110,12 +119,11 @@ async function renderLicenses() {
       return '<tr><td>' + escapeHtml(item.name) + '</td><td>Hidden</td><td>Hidden</td><td>Lifetime</td><td>Permanent</td><td>Protected</td></tr>';
     }
     const phone = String(item.phone || "");
-    const expired = item.status === "Expired";
     return '<tr><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(item.serial) + '</td><td>' + escapeHtml(item.plan) +
       '</td><td>' + escapeHtml(item.expiry || item.status) + '</td><td>' +
-      '<button class="btn-glass" onclick="downloadSavedLicense(' + "'"+escapeHtml(phone)+"'" + ')">license.json</button> ' +
-      '<button class="del" onclick="delLicense(' + "'"+escapeHtml(phone)+"'" + ')">Delete</button></td></tr>';
+      '<button class="btn-glass" onclick="downloadSavedLicense(' + "'" + escapeHtml(phone) + "'" + ')">license.json</button> ' +
+      '<button class="del" onclick="delLicense(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
   }).join("") || '<tr><td colspan="6">No licenses yet.</td></tr>';
 }
 async function addLicense() {
