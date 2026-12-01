@@ -723,3 +723,79 @@ html body .admin-wrap tr th:last-child {
 .price-card.popular,.modal-box{
   background:rgba(255,255,255,.008)!important;
 }
+
+
+/* New 3D neon orbital background — same black / violet / cyan / pink palette */
+body:after{
+  content:"";
+  position:fixed!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  left:50%!important;
+  top:50%!important;
+  width:min(112vw,1120px)!important;
+  height:min(112vw,1120px)!important;
+  border-radius:50%;
+  opacity:.52;
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(3,4,7,0) 0 19%,rgba(3,4,7,.12) 20% 27%,transparent 28%),
+    repeating-radial-gradient(ellipse at 50% 50%,transparent 0 8.5%,rgba(105,91,255,.20) 8.8% 9.1%,transparent 9.4% 15%),
+    conic-gradient(from 28deg,transparent 0 7%,rgba(166,91,255,.30) 11%,transparent 19% 31%,rgba(37,220,255,.26) 39%,transparent 48% 63%,rgba(255,65,207,.27) 72%,transparent 82% 100%),
+    radial-gradient(ellipse at 35% 32%,rgba(134,75,255,.22),transparent 42%),
+    radial-gradient(ellipse at 68% 65%,rgba(0,211,255,.18),transparent 44%),
+    radial-gradient(ellipse at 52% 52%,rgba(255,65,207,.10),transparent 62%);
+  filter:drop-shadow(0 0 24px rgba(115,90,255,.24)) drop-shadow(0 0 65px rgba(0,205,255,.12));
+  transform:translate(-50%,-50%) perspective(900px) rotateX(64deg) rotateZ(-24deg) scaleY(.76)!important;
+  animation:orbitalBackdrop 28s ease-in-out infinite alternate!important;
+}
+@keyframes orbitalBackdrop{
+  0%{transform:translate(-51%,-49%) perspective(900px) rotateX(64deg) rotateZ(-24deg) scaleY(.76) scale( .96)}
+  100%{transform:translate(-49%,-51%) perspective(900px) rotateX(59deg) rotateZ(18deg) scaleY(.76) scale(1.04)}
+}
+
+/* Tactile response and gentle entrance motion */
+button,a,.card,.price-card,.contact-card,.lang-btn,.admin-btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button:active,.btn-primary:active,.btn-glass:active,.lang-btn:active,.admin-btn:active{
+  transform:scale(.965)!important;
+  filter:brightness(1.18);
+}
+.card,.price-card,.contact-card{
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s,filter .28s!important;
+}
+.card:active,.price-card:active,.contact-card:active{
+  transform:scale(.985)!important;
+  filter:brightness(1.12);
+  border-color:rgba(103,232,249,.52)!important;
+}
+.touch-ripple{
+  position:absolute;
+  z-index:5;
+  width:18px;height:18px;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.48),rgba(103,232,249,.24) 42%,rgba(167,139,250,.12) 68%,transparent 72%);
+  transform:translate(-50%,-50%) scale(0);
+  animation:touchRipple .68s ease-out forwards;
+}
+@keyframes touchRipple{
+  0%{opacity:.85;transform:translate(-50%,-50%) scale(0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(13)}
+}
+.anim,.card,.price-card,.contact-card{
+  animation:softReveal .72s both;
+}
+@keyframes softReveal{
+  from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(max-width:760px){
+  body:after{width:145vw!important;height:145vw!important;opacity:.40!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body:after{animation:none!important}
+  .touch-ripple{display:none!important}
+  .anim,.card,.price-card,.contact-card{animation:none!important}
+}
