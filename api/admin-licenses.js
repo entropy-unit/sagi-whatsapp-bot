@@ -1,29 +1,26 @@
-// Admin sudhu dekhte parbe - License List
-// Ekhane OWNER license + Admin er banano license sob thakbe
+import { getJSON, readIndex } from "../lib/redis.js";
+import { requireAdmin } from "../lib/auth.js";
 
-// OWNER License - Eita sob somoy thakbe
-const OWNER_LICENSES = [
-  { name: "OWNER - SAGA SAGI", phone: "917903598736", serial: "R9ZL406XJPW", plan: "Lifetime", status: "Active" }
-];
-
-// Global storage - Register + Admin Add sob ekhane
-globalThis.SAGA_USERS = globalThis.SAGA_USERS || [];
-globalThis.SAGA_LICENSES = globalThis.SAGA_LICENSES || [];
-
-export default function handler(req, res) {
-  // Token check - Token na thakle data debe na
-  const token = req.headers.authorization;
-  if (!token) {
-    return res.status(401).json({ success: false, message: "Unauthorized" });
+export default async function handler(req, res) {
+  if (req.method !== "GET") return res.status(405).json({ success: false, message: "Method not allowed" });
+  if (!requireAdmin(req, res)) return;
+  try {
+    const phones = await readIndex("saga:licenses:index");
+    const stored = await Promise.all((phones || []).map(phone => getJSON(`saga:license:${phone}`)));
+    const licenses = stored.filter(Boolean).map(item => ({
+      name: item.name || "Customer",
+      phone: item.phone,
+      serial: item.serial,
+      plan: item.plan,
+      status: item.expiresAt && Date.now() > item.expiresAt ? "Expired" : "Active",
+      expiry: item.expiry,
+      expiresAt: item.expiresAt,
+      licenseFile: item.licenseFile || null
+    }));
+    licenses.unshift({ owner: true, name: "OWNER - SAGA SAGI", phone: "Hidden", serial: "Hidden", plan: "Lifetime", status: "Permanent", expiry: "Never" });
+    return res.json({ success: true, licenses });
+  } catch (error) {
+    console.error("Admin licenses error:", error.message);
+    return res.status(500).json({ success: false, message: "Could not load licenses" });
   }
-
-  // Sob license ek sathe
-  const allLicenses = [
-    ...OWNER_LICENSES,
-    ...globalThis.SAGA_LICENSES,
-    // Approved users der keo license hisabe dekhao
-    ...globalThis.SAGA_USERS.filter(u => u.status && u.status.includes("Active"))
-  ];
-
-  return res.json({ success: true, licenses: allLicenses });
 }

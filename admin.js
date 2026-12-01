@@ -1,167 +1,178 @@
-// ============================================
-// SAGA-SAGI AI - ADMIN FRONTEND ONLY
-// ⚠️ NO PASSWORD HERE - Password is on SERVER (Vercel Env: ADMIN_PASS)
-// Even if someone copies this file, they CANNOT login
-// ============================================
+// SAGA-SAGI AI Admin Panel
+let adminToken = sessionStorage.getItem("saga_admin_token") || null;
+let licenseFiles = {};
 
-let adminToken = sessionStorage.getItem('saga_admin_token') || null;
-
-// Auto login check - jodi age login kora thake
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", async () => {
   if (adminToken) {
-    const lb = document.getElementById('loginBox');
-    const p = document.getElementById('panel');
-    if (lb && p) {
-      lb.style.display = 'none';
-      p.style.display = 'block';
-      loadAll();
-    }
+    const ok = await loadAll();
+    if (ok) showPanel();
+    else logout(false);
   }
 });
 
-// ===== LOGIN - Password SERVER e check hobe =====
-async function login() {
-  const pass = document.getElementById('adminPass').value;
-  const msg = document.getElementById('loginMsg');
-  if (!pass) { msg.textContent = "❌ Enter Password!"; return; }
-  msg.textContent = "⏳ Checking...";
-  try {
-    const res = await fetch('/api/admin-login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pass })
-    });
-    const data = await res.json();
-    if (data.success) {
-      adminToken = data.token;
-      sessionStorage.setItem('saga_admin_token', adminToken);
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-      loadAll();
-    } else {
-      msg.textContent = "❌ Wrong Password!";
-    }
-  } catch (e) {
-    msg.textContent = "⚠️ Server not connected! Check Vercel API.";
-  }
+function showPanel() {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("panel").style.display = "block";
 }
-
-function logout() {
+function logout(showLogin = true) {
   adminToken = null;
-  sessionStorage.removeItem('saga_admin_token');
-  document.getElementById('panel').style.display = 'none';
-  document.getElementById('loginBox').style.display = 'block';
+  sessionStorage.removeItem("saga_admin_token");
+  document.getElementById("panel").style.display = "none";
+  if (showLogin) document.getElementById("loginBox").style.display = "block";
 }
-
 function authHeaders() {
-  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken };
+  return { "Content-Type": "application/json", Authorization: "Bearer " + adminToken };
 }
-
-async function loadAll() {
-  await renderUsers();
-  await renderLicenses();
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 }
-
-// ===== USERS - Registered Accounts =====
-async function renderUsers() {
-  const tbody = document.getElementById('userList');
-  if (!tbody) return;
+async function apiJson(url, options = {}) {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    logout();
+    const error = new Error(data.message || "Session expired. Please login again.");
+    error.status = 401;
+    throw error;
+  }
+  if (!response.ok || !data.success) {
+    const error = new Error(data.message || "Request failed (HTTP " + response.status + ")");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+async function login() {
+  const password = document.getElementById("adminPass").value;
+  const msg = document.getElementById("loginMsg");
+  if (!password) { msg.textContent = "Enter Admin Password."; return; }
+  msg.textContent = "Checking...";
   try {
-    const res = await fetch('/api/admin-users', { headers: authHeaders() });
-    const data = await res.json();
-    const users = data.users || [];
-    tbody.innerHTML = users.map((u) => `
-      <tr>
-        <td>${u.name}</td>
-        <td>${u.phone}</td>
-        <td>${u.serial}</td>
-        <td>${u.plan}</td>
-        <td>${u.status}</td>
-        <td>
-          <button class="ok" onclick="approveUser('${u.phone}')">Approve</button>
-          <button class="del" onclick="delUser('${u.phone}')">Delete</button>
-        </td>
-      </tr>`).join('') || '<tr><td colspan="6">No users yet</td></tr>';
-  } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="6">⚠️ Server not connected</td></tr>';
+    const data = await apiJson("/api/admin-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    adminToken = data.token;
+    sessionStorage.setItem("saga_admin_token", adminToken);
+    showPanel();
+    await loadAll();
+    document.getElementById("adminPass").value = "";
+  } catch (error) {
+    msg.textContent = error.message;
   }
 }
-
+async function loadAll() {
+  const results = await Promise.allSettled([renderUsers(), renderLicenses()]);
+  let authorized = true;
+  const targets = ["userList", "list"];
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      const error = result.reason;
+      document.getElementById(targets[index]).innerHTML =
+        '<tr><td colspan="6">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
+      if (error.status === 401) authorized = false;
+    }
+  });
+  return authorized;
+}
+async function renderUsers() {
+  const data = await apiJson("/api/admin-users", { headers: authHeaders() });
+  const tbody = document.getElementById("userList");
+  const users = data.users || [];
+  tbody.innerHTML = users.map(u => {
+    const phone = String(u.phone || "");
+    return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(phone) +
+      '</td><td>' + escapeHtml(u.serial) + '</td><td>' + escapeHtml(u.plan) +
+      '</td><td>' + escapeHtml(u.status) + '</td><td>' +
+      '<button class="ok" onclick="approveUser(' + "'" + escapeHtml(phone) + "'" + ')">Approve + Create License</button> ' +
+      '<button class="del" onclick="delUser(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
+  }).join("") || '<tr><td colspan="6">No registered users yet.</td></tr>';
+}
 async function approveUser(phone) {
   try {
-    await fetch('/api/admin-approve', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone }) });
-    renderUsers();
-    renderLicenses();
-    alert("✅ Approved: " + phone);
-  } catch (e) { alert("Server Error!"); }
+    const data = await apiJson("/api/admin-approve", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ phone })
+    });
+    if (data.licenseFile) downloadLicenseFile(data.licenseFile, phone);
+    await loadAll();
+    alert("User approved and license created. license.json downloaded.");
+  } catch (error) { alert(error.message); }
 }
-
 async function delUser(phone) {
-  if (!confirm("Delete this user?")) return;
+  if (!confirm("Delete this registered user?")) return;
   try {
-    await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'user' }) });
-    renderUsers();
-    renderLicenses();
-  } catch (e) { alert("Server Error!"); }
+    await apiJson("/api/admin-delete", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ phone, type: "user" })
+    });
+    await loadAll();
+  } catch (error) { alert(error.message); }
 }
-
-// ===== LICENSES =====
 async function renderLicenses() {
-  const tbody = document.getElementById('list');
-  if (!tbody) return;
-  try {
-    const res = await fetch('/api/admin-licenses', { headers: authHeaders() });
-    const data = await res.json();
-    const list = data.licenses || [];
-    tbody.innerHTML = list.map((l) => `
-      <tr>
-        <td>${l.name || '-'}</td>
-        <td>${l.phone}</td>
-        <td>${l.serial}</td>
-        <td>${l.plan}</td>
-        <td><button class="del" onclick="delLicense('${l.phone}')">Delete</button></td>
-      </tr>`).join('') || '<tr><td colspan="5">No licenses</td></tr>';
-  } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="5">⚠️ Server not connected</td></tr>';
-  }
+  const data = await apiJson("/api/admin-licenses", { headers: authHeaders() });
+  const tbody = document.getElementById("list");
+  licenseFiles = {};
+  const licenses = data.licenses || [];
+  tbody.innerHTML = licenses.map(item => {
+    if (item.licenseFile && item.phone) licenseFiles[item.phone] = item.licenseFile;
+    if (item.owner) {
+      return '<tr><td>' + escapeHtml(item.name) + '</td><td>Hidden</td><td>Hidden</td><td>Lifetime</td><td>Permanent</td><td>Protected</td></tr>';
+    }
+    const phone = String(item.phone || "");
+    return '<tr><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(phone) +
+      '</td><td>' + escapeHtml(item.serial) + '</td><td>' + escapeHtml(item.plan) +
+      '</td><td>' + escapeHtml(item.expiry || item.status) + '</td><td>' +
+      '<button class="btn-glass" onclick="downloadSavedLicense(' + "'" + escapeHtml(phone) + "'" + ')">license.json</button> ' +
+      '<button class="del" onclick="delLicense(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
+  }).join("") || '<tr><td colspan="6">No licenses yet.</td></tr>';
 }
-
 async function addLicense() {
-  const name = document.getElementById('aName').value.trim();
-  const phone = document.getElementById('aPhone').value.trim();
-  const serial = document.getElementById('aSerial').value.trim();
-  const plan = document.getElementById('aPlan').value;
-  if (!phone || !serial) { alert("Enter Phone & Serial!"); return; }
+  const name = document.getElementById("aName").value.trim();
+  const phone = document.getElementById("aPhone").value.trim();
+  const serial = document.getElementById("aSerial").value.trim();
+  const plan = document.getElementById("aPlan").value;
+  if (!phone || !serial) { alert("Enter phone and serial."); return; }
   try {
-    await fetch('/api/admin-add', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, phone, serial, plan }) });
-    document.getElementById('aName').value = '';
-    document.getElementById('aPhone').value = '';
-    document.getElementById('aSerial').value = '';
-    renderLicenses();
-    alert("✅ License Added!");
-  } catch (e) { alert("Server Error! Check API."); }
+    const data = await apiJson("/api/admin-add", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ name, phone, serial, plan })
+    });
+    document.getElementById("aName").value = "";
+    document.getElementById("aPhone").value = "";
+    document.getElementById("aSerial").value = "";
+    await loadAll();
+    if (data.licenseFile) downloadLicenseFile(data.licenseFile, phone);
+    alert("License created. license.json downloaded.");
+  } catch (error) { alert(error.message); }
 }
-
 async function delLicense(phone) {
-  if (!confirm("Delete this license?")) return;
+  if (!confirm("Delete this license? The user will no longer verify.")) return;
   try {
-    await fetch('/api/admin-delete', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, type: 'license' }) });
-    renderLicenses();
-  } catch (e) { alert("Server Error!"); }
+    await apiJson("/api/admin-delete", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ phone, type: "license" })
+    });
+    await loadAll();
+  } catch (error) { alert(error.message); }
 }
-
+function saveJsonFile(value, filename) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function downloadLicenseFile(file, phone) {
+  saveJsonFile(file, "license-" + String(phone).replace(/[^0-9]/g, "") + ".json");
+}
+function downloadSavedLicense(phone) {
+  const file = licenseFiles[phone];
+  if (!file) { alert("License JSON is not available. Approve or recreate this license."); return; }
+  downloadLicenseFile(file, phone);
+}
 async function exportJSON() {
   try {
-    const res = await fetch('/api/admin-licenses', { headers: authHeaders() });
-    const data = await res.json();
-    const blob = new Blob([JSON.stringify(data.licenses || [], null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'licenses.json';
-    a.click();
-  } catch (e) { alert("Server not connected!"); }
+    const data = await apiJson("/api/admin-licenses", { headers: authHeaders() });
+    const files = (data.licenses || []).filter(x => !x.owner && x.licenseFile).map(x => x.licenseFile);
+    saveJsonFile(files, "saga-licenses.json");
+  } catch (error) { alert(error.message); }
 }
-
-// ===== COPY PROTECTION FOR ADMIN TOO =====
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener("contextmenu", e => e.preventDefault());

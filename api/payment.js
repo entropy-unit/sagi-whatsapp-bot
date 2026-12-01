@@ -1,23 +1,12 @@
-// UPI ekhane lekha nei, Env theke asche
 export default function handler(req, res) {
-  const { plan, amount } = req.query;
-  const upi = process.env.MY_UPI; // <-- Vercel Env theke asbe
-  const name = "SAGA SAGI AI";
-
-  if (!upi) {
-    return res.status(500).json({ success: false, message: "UPI not configured" });
-  }
-
-  const link = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=${encodeURIComponent("SAGA SAGI AI " + plan)}`;
-
-  // Frontend ke sudhu masked UPI debo, full UPI lukiye rakhbo
-  const masked = upi.slice(0, 3) + "••••••" + upi.slice(-6);
-
-  return res.json({
-    success: true,
-    upiLink: link,
-    upiName: name,
-    maskedUpi: masked,
-    upi: upi // Copy button er jonno - pore chaile eita soriye dite parbi
-  });
+  if (req.method !== "GET") return res.status(405).json({ success: false });
+  const upi = process.env.MY_UPI;
+  const plan = String(req.query.plan || "").slice(0, 60);
+  const amount = Number(req.query.amount);
+  const allowedAmounts = [199, 499, 999];
+  if (!upi) return res.status(503).json({ success: false, message: "UPI not configured" });
+  if (!Number.isFinite(amount) || !allowedAmounts.includes(amount)) return res.status(400).json({ success: false, message: "Invalid payment amount" });
+  const link = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("SAGA SAGI AI")}&am=${amount}&cu=INR&tn=${encodeURIComponent("SAGA SAGI AI " + plan)}`;
+  const masked = upi.length > 9 ? upi.slice(0, 3) + "••••••" + upi.slice(-6) : "••••••";
+  return res.json({ success: true, upiLink: link, upiName: "SAGA SAGI AI", maskedUpi: masked });
 }
