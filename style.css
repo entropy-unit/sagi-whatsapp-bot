@@ -799,3 +799,9 @@ button:active,.btn-primary:active,.btn-glass:active,.lang-btn:active,.admin-btn:
   .touch-ripple{display:none!important}
   .anim,.card,.price-card,.contact-card{animation:none!important}
 }
+
+/* Keep entrance animation independent from interactive transforms */
+@keyframes softReveal{
+  from{opacity:0;filter:blur(4px)}
+  to{opacity:1;filter:blur(0)}
+}
