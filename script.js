@@ -134,3 +134,22 @@ function sendMsg(event) {
   document.getElementById("cResult").textContent = "Email app opened. Send your message there.";
   window.location.href = "mailto:cyberix.code@gmail.com?subject=" + encodeURIComponent("SAGA-SAGI AI - " + name) + "&body=" + encodeURIComponent(message);
 }
+
+
+/* SAGA-SAGI touch ripple: lightweight, works with mouse and mobile taps */
+(function(){
+  if(window.__sagaTouchFxReady) return;
+  window.__sagaTouchFxReady=true;
+  document.addEventListener("pointerdown",function(event){
+    const target=event.target.closest("button,a,.card,.price-card,.contact-card,.lang-btn,.admin-btn");
+    if(!target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect=target.getBoundingClientRect();
+    const ripple=document.createElement("span");
+    ripple.className="touch-ripple";
+    ripple.style.left=(event.clientX-rect.left)+"px";
+    ripple.style.top=(event.clientY-rect.top)+"px";
+    if(getComputedStyle(target).position==="static") target.style.position="relative";
+    target.appendChild(ripple);
+    ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
+  },{passive:true});
+})();
