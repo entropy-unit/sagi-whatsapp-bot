@@ -9,7 +9,7 @@ function matchesSecret(input, expected) {
 }
 
 function normalizePhone(value) {
-  return String(value || "").replace(/\\D/g, "");
+  return String(value || "").replace(/\D/g, "");
 }
 
 export default async function handler(req, res) {
