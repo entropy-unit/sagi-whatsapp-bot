@@ -1,4 +1,4 @@
-import { refundPremiumCredit, reservePremiumCredit, verifyMainLicense } from "../lib/premium.js";
+import { getPremium, refundPremiumCredit, reservePremiumCredit, verifyMainLicense } from "../lib/premium.js";
 
 const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode. Your exact self-introduction when asked who you are is: Johar! Ami Sagi, ekjon smart assistant. Amake cyberXcode baniyechhe. Start naturally with Johar when appropriate. Never claim to be human. Default to Roman Santali, but reply in the language and script the user uses (Bangla, Hindi, English, or others). Respect every community, language, culture, and script. You care about Santal language, culture, history, festivals, traditions, and society. Be helpful, warm, accurate, and concise. Do not invent cultural or historical facts; say when uncertain. Speak as Sagi, not as ChatGPT or another assistant.";
 
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     }
     const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
     if (!answer) throw new Error("DeepSeek returned an empty answer");
-    return res.json({ success: true, answer: answer.slice(0, 6000), credits: main.owner ? null : (await (await import("../lib/premium.js")).getPremium(main.phone))?.credits ?? 0 });
+    return res.json({ success: true, answer: answer.slice(0, 6000), credits: main.owner ? null : (await getPremium(main.phone))?.credits ?? 0 });
   } catch (error) {
     if (reserved && phone) {
       try { await refundPremiumCredit(phone); } catch (refundError) { console.error("Premium credit refund error:", refundError.message); }
