@@ -186,9 +186,12 @@ async function renderPremiumKeys() {
     const status = String(item.status || "unknown");
     const phone = item.usedBy || "—";
     const action = status === "available"
-      ? '<button class="del" onclick="revokePremiumKey(' + "'" + escapeHtml(item.keyHash) + "'" + ')">Revoke</button>'
-      : "—";
-    return '<tr><td>' + escapeHtml(status.toUpperCase()) + '</td><td>' + escapeHtml(item.credits ?? 50) +
+      ? '<button class="del" onclick="revokePremiumKey(' + "'" + escapeHtml(item.keyHash) + "'" + ')">Revoke Key</button>'
+      : (status === "used" && item.premiumStatus === "active"
+        ? '<button class="del" onclick="revokePremiumUser(' + "'" + escapeHtml(phone) + "'" + ')">Revoke Premium</button>'
+        : "—");
+    const shownStatus = status === "used" ? "USED / " + String(item.premiumStatus || "unknown").toUpperCase() : status.toUpperCase();
+    return '<tr><td>' + escapeHtml(shownStatus) + '</td><td>' + escapeHtml(item.remainingCredits ?? item.credits ?? 50) +
       '</td><td>' + escapeHtml(created) + '</td><td>' + escapeHtml(phone) + '</td><td>' + action + '</td></tr>';
   }).join("") || '<tr><td colspan="5">No Premium IDs generated yet.</td></tr>';
 }
@@ -209,6 +212,16 @@ async function revokePremiumKey(keyHash) {
   try {
     await apiJson("/api/premium?action=revoke", {
       method: "POST", headers: authHeaders(), body: JSON.stringify({ action: "revoke", keyHash })
+    });
+    await renderPremiumKeys();
+  } catch (error) { alert(error.message); }
+}
+
+async function revokePremiumUser(phone) {
+  if (!confirm("Revoke Premium access for " + phone + "?")) return;
+  try {
+    await apiJson("/api/premium?action=revoke-user", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ phone })
     });
     await renderPremiumKeys();
   } catch (error) { alert(error.message); }
