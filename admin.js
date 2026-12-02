@@ -63,9 +63,9 @@ async function login() {
   }
 }
 async function loadAll() {
-  const results = await Promise.allSettled([renderUsers(), renderLicenses()]);
+  const results = await Promise.allSettled([renderUsers(), renderLicenses(), renderPremiumKeys()]);
   let authorized = true;
-  const targets = ["userList", "list"];
+  const targets = ["userList", "list", "premiumList"];
   results.forEach((result, index) => {
     if (result.status === "rejected") {
       const error = result.reason;
@@ -176,3 +176,53 @@ async function exportJSON() {
   } catch (error) { alert(error.message); }
 }
 document.addEventListener("contextmenu", e => e.preventDefault());
+
+
+async function renderPremiumKeys() {
+  const data = await apiJson("/api/premium?action=keys", { headers: authHeaders() });
+  const tbody = document.getElementById("premiumList");
+  tbody.innerHTML = (data.keys || []).map(item => {
+    const created = item.createdAt ? new Date(item.createdAt).toLocaleString() : "—";
+    const status = String(item.status || "unknown");
+    const phone = item.usedBy || "—";
+    const action = status === "available"
+      ? '<button class="del" onclick="revokePremiumKey(' + "'" + escapeHtml(item.keyHash) + "'" + ')">Revoke Key</button>'
+      : (status === "used" && item.premiumStatus === "active"
+        ? '<button class="del" onclick="revokePremiumUser(' + "'" + escapeHtml(phone) + "'" + ')">Revoke Premium</button>'
+        : "—");
+    const shownStatus = status === "used" ? "USED / " + String(item.premiumStatus || "unknown").toUpperCase() : status.toUpperCase();
+    return '<tr><td>' + escapeHtml(shownStatus) + '</td><td>' + escapeHtml(item.remainingCredits ?? item.credits ?? 50) +
+      '</td><td>' + escapeHtml(created) + '</td><td>' + escapeHtml(phone) + '</td><td>' + action + '</td></tr>';
+  }).join("") || '<tr><td colspan="5">No Premium IDs generated yet.</td></tr>';
+}
+async function createPremiumKey() {
+  const msg = document.getElementById("premiumMsg");
+  msg.textContent = "Generating secure one-time ID...";
+  try {
+    const data = await apiJson("/api/premium?action=create", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ action: "create" })
+    });
+    msg.textContent = "New Premium ID: " + data.key + " — copy and send it to the customer now.";
+    try { await navigator.clipboard.writeText(data.key); msg.textContent += " (Copied to clipboard)"; } catch {}
+    await renderPremiumKeys();
+  } catch (error) { msg.textContent = error.message; }
+}
+async function revokePremiumKey(keyHash) {
+  if (!confirm("Revoke this unused Premium License ID?")) return;
+  try {
+    await apiJson("/api/premium?action=revoke", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ action: "revoke", keyHash })
+    });
+    await renderPremiumKeys();
+  } catch (error) { alert(error.message); }
+}
+
+async function revokePremiumUser(phone) {
+  if (!confirm("Revoke Premium access for " + phone + "?")) return;
+  try {
+    await apiJson("/api/premium?action=revoke-user", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ phone })
+    });
+    await renderPremiumKeys();
+  } catch (error) { alert(error.message); }
+}

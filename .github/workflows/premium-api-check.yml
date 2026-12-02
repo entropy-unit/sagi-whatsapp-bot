@@ -1,0 +1,17 @@
+name: Premium API syntax check
+on:
+  push:
+    branches: [premium-chatbot]
+  pull_request:
+    branches: [backup-before-upstash]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check API and library syntax
+        run: |
+          for file in api/*.js lib/*.js; do node --check "$file"; done
