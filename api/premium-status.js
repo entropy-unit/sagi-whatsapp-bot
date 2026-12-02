@@ -15,6 +15,7 @@ export default async function handler(req, res) {
     return res.json({
       success: true,
       active,
+      premiumExists: Boolean(premium),
       credits: Number(premium?.credits || 0),
       expiresAt: premium?.expiresAt ?? null,
       status: premium?.status || "not-activated"
