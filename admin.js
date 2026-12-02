@@ -179,7 +179,7 @@ document.addEventListener("contextmenu", e => e.preventDefault());
 
 
 async function renderPremiumKeys() {
-  const data = await apiJson("/api/admin-premium", { headers: authHeaders() });
+  const data = await apiJson("/api/premium?action=keys", { headers: authHeaders() });
   const tbody = document.getElementById("premiumList");
   tbody.innerHTML = (data.keys || []).map(item => {
     const created = item.createdAt ? new Date(item.createdAt).toLocaleString() : "—";
@@ -196,7 +196,7 @@ async function createPremiumKey() {
   const msg = document.getElementById("premiumMsg");
   msg.textContent = "Generating secure one-time ID...";
   try {
-    const data = await apiJson("/api/admin-premium", {
+    const data = await apiJson("/api/premium?action=create", {
       method: "POST", headers: authHeaders(), body: JSON.stringify({ action: "create" })
     });
     msg.textContent = "New Premium ID: " + data.key + " — copy and send it to the customer now.";
@@ -207,7 +207,7 @@ async function createPremiumKey() {
 async function revokePremiumKey(keyHash) {
   if (!confirm("Revoke this unused Premium License ID?")) return;
   try {
-    await apiJson("/api/admin-premium", {
+    await apiJson("/api/premium?action=revoke", {
       method: "POST", headers: authHeaders(), body: JSON.stringify({ action: "revoke", keyHash })
     });
     await renderPremiumKeys();
