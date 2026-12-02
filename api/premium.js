@@ -1,7 +1,7 @@
 import { requireAdmin } from "../lib/auth.js";
 import {
   activatePremium, createPremiumKey, getPremium, listPremiumKeys,
-  refundPremiumCredit, reservePremiumCredit, revokePremiumKey, verifyMainLicense
+  refundPremiumCredit, reservePremiumCredit, revokePremiumKey, revokePremiumUser, verifyMainLicense
 } from "../lib/premium.js";
 
 const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode. Your exact self-introduction when asked who you are is: Johar! Ami Sagi, ekjon smart assistant. Amake cyberXcode baniyechhe. Start naturally with Johar when appropriate. Never claim to be human. Default to Roman Santali, but reply in the language and script the user uses (Bangla, Hindi, English, or others). Respect every community, language, culture, and script. You care about Santal language, culture, history, festivals, traditions, and society. Be helpful, warm, accurate, and concise. Do not invent cultural or historical facts; say when uncertain. Speak as Sagi, not as ChatGPT or another assistant.";
@@ -17,13 +17,18 @@ export default async function handler(req, res) {
       return res.status(500).json({ success: false, message: "Premium key service unavailable" });
     }
   }
-  if (action === "create" || action === "revoke") {
+  if (action === "create" || action === "revoke" || action === "revoke-user") {
     if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
     if (!requireAdmin(req, res)) return;
     try {
       if (action === "create") {
         const created = await createPremiumKey();
         return res.status(201).json({ success: true, key: created.key, credits: 50, message: "One-time Premium License ID created. Copy it now; it will not be shown again." });
+      }
+      if (action === "revoke-user") {
+        const revokedUser = await revokePremiumUser(req.body?.phone);
+        if (!revokedUser) return res.status(404).json({ success: false, message: "Active Premium account not found" });
+        return res.json({ success: true });
       }
       const revoked = await revokePremiumKey(req.body?.keyHash);
       if (!revoked) return res.status(404).json({ success: false, message: "Key not found, already used, or cannot be revoked" });
