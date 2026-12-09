@@ -115,7 +115,9 @@ export default async function handler(req, res) {
       }
 
       const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
-      const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
+      // Owner bypass requires BOTH the owner bot license and the owner WhatsApp sender.
+      // A normal licensed bot cannot claim the owner number through userPhone.
+      const isOwner = Boolean(main.owner && ownerPhone && premiumPhone === ownerPhone && premiumPhone === main.phone);
 
       // Owner gets DeepSeek without credits. Users with no Premium record get free Normal AI.
       if (!isOwner) {
@@ -222,7 +224,9 @@ export default async function handler(req, res) {
       }
 
       const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
-      const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
+      // Owner bypass requires BOTH the owner bot license and the owner WhatsApp sender.
+      // A normal licensed bot cannot claim the owner number through userPhone.
+      const isOwner = Boolean(main.owner && ownerPhone && premiumPhone === ownerPhone && premiumPhone === main.phone);
 
       if (!isOwner) {
         const reservation = await reservePremiumCredit(premiumPhone);
