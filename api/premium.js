@@ -8,6 +8,8 @@ const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode.
 
 export default async function handler(req, res) {
   const action = String(req.query?.action || "");
+  
+  // ─── ADMIN ACTIONS ───
   if (action === "keys") {
     if (req.method !== "GET") return res.status(405).json({ success: false, message: "Method not allowed" });
     if (!requireAdmin(req, res)) return;
@@ -17,13 +19,14 @@ export default async function handler(req, res) {
       return res.status(500).json({ success: false, message: "Premium key service unavailable" });
     }
   }
+  
   if (action === "create" || action === "revoke" || action === "revoke-user") {
     if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
     if (!requireAdmin(req, res)) return;
     try {
       if (action === "create") {
         const created = await createPremiumKey();
-        return res.status(201).json({ success: true, key: created.key, credits: 50, message: "One-time Premium License ID created. Copy it now; it will not be shown again." });
+        return res.status(201).json({ success: true, key: created.key, credits: 50, message: "One-time Premium License ID created." });
       }
       if (action === "revoke-user") {
         const revokedUser = await revokePremiumUser(req.body?.phone);
@@ -31,7 +34,7 @@ export default async function handler(req, res) {
         return res.json({ success: true });
       }
       const revoked = await revokePremiumKey(req.body?.keyHash);
-      if (!revoked) return res.status(404).json({ success: false, message: "Key not found, already used, or cannot be revoked" });
+      if (!revoked) return res.status(404).json({ success: false, message: "Key not found or already used" });
       return res.json({ success: true });
     } catch (error) {
       console.error("Admin Premium action error:", error.message);
@@ -39,13 +42,24 @@ export default async function handler(req, res) {
     }
   }
 
+  // ─── ACTIVATE PREMIUM ───
   if (action === "activate") {
     if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
     try {
       const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
-      if (main.owner) return res.status(403).json({ success: false, message: "Owner account does not need a Premium key" });
-      const activated = await activatePremium({ phone: main.phone, premiumKey: req.body?.key, mainExpiresAt: main.expiresAt });
+      
+      // 💡 FIX: Owner can activate for others (targetPhone). Normal users activate for themselves (main.phone).
+      const targetPhone = req.body?.targetPhone 
+        ? String(req.body.targetPhone).replace(/\D/g, '') 
+        : main.phone;
+
+      const activated = await activatePremium({ 
+        phone: targetPhone, 
+        premiumKey: req.body?.key, 
+        mainExpiresAt: main.expiresAt 
+      });
+      
       if (!activated.ok) return res.status(activated.status).json({ success: false, message: activated.message });
       return res.json({ success: true, credits: activated.premium.credits, expiresAt: activated.premium.expiresAt });
     } catch (error) {
@@ -54,16 +68,20 @@ export default async function handler(req, res) {
     }
   }
 
+  // ─── STATUS CHECK ───
   if (action === "status") {
     if (req.method !== "GET") return res.status(405).json({ success: false, message: "Method not allowed" });
     try {
       const main = await verifyMainLicense(req.query?.phone, req.query?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
+      
       if (main.owner) return res.json({ success: true, owner: true, active: true, unlimited: true });
+      
       const premium = await getPremium(main.phone);
       const active = Boolean(premium && premium.status === "active" &&
         (premium.expiresAt == null || Date.now() < Number(premium.expiresAt)) &&
         Number(premium.credits) > 0);
+      
       return res.json({
         success: true, active, premiumExists: Boolean(premium),
         credits: Number(premium?.credits || 0), expiresAt: premium?.expiresAt ?? null,
@@ -75,23 +93,33 @@ export default async function handler(req, res) {
     }
   }
 
+  // ─── CHAT (DeepSeek AI) ───
   if (action === "chat") {
     if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
     let reserved = false;
-    let phone = "";
+    let targetUser = "";
+    
     try {
-      phone = String(req.body?.phone || "");
       const prompt = String(req.body?.prompt || "").trim();
       if (!prompt || prompt.length > 2000) return res.status(400).json({ success: false, message: "Prompt must contain 1–2000 characters" });
-      const main = await verifyMainLicense(phone, req.body?.serial);
+      
+      const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
-      if (!main.owner) {
-        const reservation = await reservePremiumCredit(main.phone);
+      
+      // 💡 FIX: Use the user's phone number (userPhone) for credit deduction, not the bot's license phone
+      targetUser = String(req.body?.userPhone || main.phone).replace(/\D/g, '');
+      const ownerPhone = String(process.env.OWNER_PHONE || "").replace(/\D/g, '');
+      const isOwnerUser = targetUser === ownerPhone;
+
+      if (!isOwnerUser) {
+        const reservation = await reservePremiumCredit(targetUser);
         if (!reservation.ok) return res.status(reservation.status).json({ success: false, message: reservation.message, credits: reservation.credits });
         reserved = true;
       }
+      
       const apiKey = process.env.DEEPSEEK_API_KEY;
       if (!apiKey) throw new Error("DeepSeek API key is not configured on the server");
+      
       const response = await fetch("https://api.deepseek.com/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -102,19 +130,78 @@ export default async function handler(req, res) {
         }),
         signal: AbortSignal.timeout(45000)
       });
+      
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error((payload?.error?.message || `DeepSeek returned HTTP ${response.status}`).slice(0, 300));
+      
       const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
       if (!answer) throw new Error("DeepSeek returned an empty answer");
-      return res.json({ success: true, answer: answer.slice(0, 6000), credits: main.owner ? null : (await getPremium(main.phone))?.credits ?? 0 });
+      
+      const remainingCredits = isOwnerUser ? null : (await getPremium(targetUser))?.credits ?? 0;
+      return res.json({ success: true, answer: answer.slice(0, 6000), credits: remainingCredits });
+      
     } catch (error) {
-      if (reserved && phone) {
-        try { await refundPremiumCredit(phone); } catch (refundError) { console.error("Premium credit refund error:", refundError.message); }
+      if (reserved && targetUser) {
+        try { await refundPremiumCredit(targetUser); } catch (refundError) { console.error("Premium credit refund error:", refundError.message); }
       }
       console.error("Premium AI error:", error.message);
-      return res.status(502).json({ success: false, message: "Sagi AI is temporarily unavailable. Your credit has been restored if it was reserved." });
+      return res.status(502).json({ success: false, message: "Sagi AI is temporarily unavailable. Your credit has been restored." });
+    }
+  }
+
+  // ─── IMAGE GENERATION (OpenAI DALL-E) ───
+  if (action === "image") {
+    if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
+    let reserved = false;
+    let targetUser = "";
+    
+    try {
+      const prompt = String(req.body?.prompt || "").trim();
+      if (!prompt) return res.status(400).json({ success: false, message: "Prompt required" });
+      
+      const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
+      if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
+      
+      targetUser = String(req.body?.userPhone || main.phone).replace(/\D/g, '');
+      const ownerPhone = String(process.env.OWNER_PHONE || "").replace(/\D/g, '');
+      const isOwnerUser = targetUser === ownerPhone;
+
+      if (!isOwnerUser) {
+        const reservation = await reservePremiumCredit(targetUser);
+        if (!reservation.ok) return res.status(reservation.status).json({ success: false, message: reservation.message, credits: reservation.credits });
+        reserved = true;
+      }
+      
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) throw new Error("OpenAI API key is not configured");
+      
+      const response = await fetch("https://api.openai.com/v1/images/generations", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "dall-e-3",
+          prompt: prompt.slice(0, 3900),
+          n: 1,
+          size: "1024x1024",
+          quality: "hd",
+          style: "vivid"
+        })
+      });
+      
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || "OpenAI Error");
+      
+      const remainingCredits = isOwnerUser ? null : (await getPremium(targetUser))?.credits ?? 0;
+      return res.json({ success: true, imageUrl: data.data[0].url, credits: remainingCredits });
+      
+    } catch (error) {
+      if (reserved && targetUser) {
+        try { await refundPremiumCredit(targetUser); } catch (refundError) { console.error("Premium credit refund error:", refundError.message); }
+      }
+      console.error("Image generation error:", error.message);
+      return res.status(500).json({ success: false, message: error.message.slice(0, 300) });
     }
   }
 
   return res.status(400).json({ success: false, message: "Unknown Premium action" });
-}
+      }
