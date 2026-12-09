@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { requireAdmin } from "../lib/auth.js";
 import {
   activatePremium, createPremiumKey, getPremium, listPremiumKeys,
@@ -83,11 +82,9 @@ export default async function handler(req, res) {
     let reserved = false;
     let premiumPhone = "";
     try {
-      // The bot installation must have a valid main license before any image request.
       const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
 
-      // userPhone is the WhatsApp sender number supplied by the bot client.
       premiumPhone = normalizePremiumPhone(req.body?.userPhone);
       if (premiumPhone.length < 8 || premiumPhone.length > 15) {
         return res.status(400).json({ success: false, message: "A valid WhatsApp userPhone is required" });
@@ -98,7 +95,6 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: "Image prompt must contain 1–4000 characters" });
       }
 
-      // Only the configured owner WhatsApp number receives unlimited image generation.
       const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
       const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
 
@@ -117,7 +113,7 @@ export default async function handler(req, res) {
       const apiKey = process.env.OPENAI_API_KEY;
       if (!apiKey) throw new Error("OpenAI API key is not configured on the server");
 
-      const imageModel = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
+      const imageModel = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2";
       const response = await fetch("https://api.openai.com/v1/images/generations", {
         method: "POST",
         headers: {
@@ -128,10 +124,9 @@ export default async function handler(req, res) {
           model: imageModel,
           prompt,
           size: "1024x1024",
-          quality: "medium",
+          quality: "high",
           output_format: "png",
-          n: 1,
-          safety_identifier: `sagi_${createHash("sha256").update(premiumPhone).digest("hex").slice(0, 32)}`
+          n: 1
         }),
         signal: AbortSignal.timeout(120000)
       });
@@ -179,7 +174,6 @@ export default async function handler(req, res) {
     let reserved = false;
     let premiumPhone = "";
     try {
-      // Verify the bot installation license before processing the user's Premium request.
       const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
 
@@ -193,7 +187,6 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: "Prompt must contain 1–2000 characters" });
       }
 
-      // Owner is identified by the WhatsApp sender number, not the bot installation license.
       const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
       const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
 
