@@ -1,7 +1,8 @@
 import { requireAdmin } from "../lib/auth.js";
 import {
   activatePremium, createPremiumKey, getPremium, listPremiumKeys,
-  refundPremiumCredit, reservePremiumCredit, revokePremiumKey, revokePremiumUser, verifyMainLicense
+  refundPremiumCredit, reservePremiumCredit, revokePremiumKey, revokePremiumUser,
+  verifyMainLicense, normalizePremiumPhone
 } from "../lib/premium.js";
 
 const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode. Your exact self-introduction when asked who you are is: Johar! Ami Sagi, ekjon smart assistant. Amake cyberXcode baniyechhe. Start naturally with Johar when appropriate. Never claim to be human. Default to Roman Santali, but reply in the language and script the user uses (Bangla, Hindi, English, or others). Respect every community, language, culture, and script. You care about Santal language, culture, history, festivals, traditions, and society. Be helpful, warm, accurate, and concise. Do not invent cultural or historical facts; say when uncertain. Speak as Sagi, not as ChatGPT or another assistant.";
@@ -72,6 +73,103 @@ export default async function handler(req, res) {
     } catch (error) {
       console.error("Premium status error:", error.message);
       return res.status(500).json({ success: false, message: "Premium status service unavailable" });
+    }
+  }
+
+  if (action === "image") {
+    if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
+
+    let reserved = false;
+    let premiumPhone = "";
+    try {
+      // The bot installation must have a valid main license before any image request.
+      const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
+      if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
+
+      // userPhone is the WhatsApp sender number supplied by the bot client.
+      premiumPhone = normalizePremiumPhone(req.body?.userPhone);
+      if (premiumPhone.length < 8 || premiumPhone.length > 15) {
+        return res.status(400).json({ success: false, message: "A valid WhatsApp userPhone is required" });
+      }
+
+      const prompt = String(req.body?.prompt || "").trim();
+      if (!prompt || prompt.length > 4000) {
+        return res.status(400).json({ success: false, message: "Image prompt must contain 1–4000 characters" });
+      }
+
+      // Only the configured owner WhatsApp number receives unlimited image generation.
+      const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
+      const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
+
+      if (!isOwner) {
+        const reservation = await reservePremiumCredit(premiumPhone);
+        if (!reservation.ok) {
+          return res.status(reservation.status).json({
+            success: false,
+            message: reservation.message,
+            credits: reservation.credits
+          });
+        }
+        reserved = true;
+      }
+
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) throw new Error("OpenAI API key is not configured on the server");
+
+      const imageModel = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
+      const response = await fetch("https://api.openai.com/v1/images/generations", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: imageModel,
+          prompt,
+          size: "1024x1024",
+          quality: "medium",
+          output_format: "png",
+          n: 1,
+          safety_identifier: `sagi_${(await import("node:crypto")).createHash("sha256").update(premiumPhone).digest("hex").slice(0, 32)}`
+        }),
+        signal: AbortSignal.timeout(120000)
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const providerMessage = String(payload?.error?.message || `OpenAI returned HTTP ${response.status}`).slice(0, 300);
+        throw new Error(providerMessage);
+      }
+
+      const imageBase64 = payload?.data?.[0]?.b64_json;
+      if (!imageBase64 || typeof imageBase64 !== "string") {
+        throw new Error("OpenAI did not return image data");
+      }
+
+      const premium = isOwner ? null : await getPremium(premiumPhone);
+      return res.json({
+        success: true,
+        image: {
+          mimeType: "image/png",
+          base64: imageBase64
+        },
+        revisedPrompt: payload?.data?.[0]?.revised_prompt || prompt,
+        owner: isOwner,
+        credits: isOwner ? null : Number(premium?.credits || 0)
+      });
+    } catch (error) {
+      if (reserved && premiumPhone) {
+        try {
+          await refundPremiumCredit(premiumPhone);
+        } catch (refundError) {
+          console.error("Premium image credit refund error:", refundError.message);
+        }
+      }
+      console.error("Premium image generation error:", error.message);
+      return res.status(502).json({
+        success: false,
+        message: "Sagi image generation is temporarily unavailable. Your credit has been restored if it was reserved."
+      });
     }
   }
 
