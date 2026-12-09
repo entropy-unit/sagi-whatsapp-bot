@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { requireAdmin } from "../lib/auth.js";
 import {
   activatePremium, createPremiumKey, getPremium, listPremiumKeys,
@@ -130,7 +131,7 @@ export default async function handler(req, res) {
           quality: "medium",
           output_format: "png",
           n: 1,
-          safety_identifier: `sagi_${(await import("node:crypto")).createHash("sha256").update(premiumPhone).digest("hex").slice(0, 32)}`
+          safety_identifier: `sagi_${createHash("sha256").update(premiumPhone).digest("hex").slice(0, 32)}`
         }),
         signal: AbortSignal.timeout(120000)
       });
