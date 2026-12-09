@@ -177,18 +177,38 @@ export default async function handler(req, res) {
   if (action === "chat") {
     if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
     let reserved = false;
-    let phone = "";
+    let premiumPhone = "";
     try {
-      phone = String(req.body?.phone || "");
-      const prompt = String(req.body?.prompt || "").trim();
-      if (!prompt || prompt.length > 2000) return res.status(400).json({ success: false, message: "Prompt must contain 1–2000 characters" });
-      const main = await verifyMainLicense(phone, req.body?.serial);
+      // Verify the bot installation license before processing the user's Premium request.
+      const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
-      if (!main.owner) {
-        const reservation = await reservePremiumCredit(main.phone);
-        if (!reservation.ok) return res.status(reservation.status).json({ success: false, message: reservation.message, credits: reservation.credits });
+
+      premiumPhone = normalizePremiumPhone(req.body?.userPhone);
+      if (premiumPhone.length < 8 || premiumPhone.length > 15) {
+        return res.status(400).json({ success: false, message: "A valid WhatsApp userPhone is required" });
+      }
+
+      const prompt = String(req.body?.prompt || "").trim();
+      if (!prompt || prompt.length > 2000) {
+        return res.status(400).json({ success: false, message: "Prompt must contain 1–2000 characters" });
+      }
+
+      // Owner is identified by the WhatsApp sender number, not the bot installation license.
+      const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
+      const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
+
+      if (!isOwner) {
+        const reservation = await reservePremiumCredit(premiumPhone);
+        if (!reservation.ok) {
+          return res.status(reservation.status).json({
+            success: false,
+            message: reservation.message,
+            credits: reservation.credits
+          });
+        }
         reserved = true;
       }
+
       const apiKey = process.env.DEEPSEEK_API_KEY;
       if (!apiKey) throw new Error("DeepSeek API key is not configured on the server");
       const response = await fetch("https://api.deepseek.com/chat/completions", {
@@ -205,13 +225,24 @@ export default async function handler(req, res) {
       if (!response.ok) throw new Error((payload?.error?.message || `DeepSeek returned HTTP ${response.status}`).slice(0, 300));
       const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
       if (!answer) throw new Error("DeepSeek returned an empty answer");
-      return res.json({ success: true, answer: answer.slice(0, 6000), credits: main.owner ? null : (await getPremium(main.phone))?.credits ?? 0 });
+
+      const premium = isOwner ? null : await getPremium(premiumPhone);
+      return res.json({
+        success: true,
+        answer: answer.slice(0, 6000),
+        owner: isOwner,
+        credits: isOwner ? null : Number(premium?.credits || 0)
+      });
     } catch (error) {
-      if (reserved && phone) {
-        try { await refundPremiumCredit(phone); } catch (refundError) { console.error("Premium credit refund error:", refundError.message); }
+      if (reserved && premiumPhone) {
+        try { await refundPremiumCredit(premiumPhone); }
+        catch (refundError) { console.error("Premium AI credit refund error:", refundError.message); }
       }
       console.error("Premium AI error:", error.message);
-      return res.status(502).json({ success: false, message: "Sagi AI is temporarily unavailable. Your credit has been restored if it was reserved." });
+      return res.status(502).json({
+        success: false,
+        message: "Sagi AI is temporarily unavailable. Your credit has been restored if it was reserved."
+      });
     }
   }
 
