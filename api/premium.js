@@ -1,4 +1,5 @@
 import { requireAdmin } from "../lib/auth.js";
+import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
 import {
   activatePremium, createPremiumKey, getPremium, listPremiumKeys,
   refundPremiumCredit, reservePremiumCredit, revokePremiumKey, revokePremiumUser,
@@ -22,6 +23,30 @@ async function callNormalAI(prompt) {
   const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
   if (!answer) throw new Error("Normal AI returned an empty answer");
   return answer;
+}
+
+const LAUNCHER_ISSUER = "https://sagi-whatsapp-bot.vercel.app";
+const LAUNCHER_AUDIENCE = "saga-sagi-whatsapp-launcher";
+
+function verifyLauncherRequest(req, phone) {
+  try {
+    const authorization = String(req.headers.authorization || "");
+    if (!authorization.startsWith("Bearer ")) return false;
+    const parts = authorization.slice(7).trim().split(".");
+    if (parts.length !== 3) return false;
+    const privateKey = String(process.env.LAUNCHER_ED25519_PRIVATE_KEY || "").replace(/\\n/g, "\n");
+    if (!privateKey) return false;
+    const publicKey = createPublicKey(privateKey);
+    const input = parts[0] + "." + parts[1];
+    if (!cryptoVerify(null, Buffer.from(input), publicKey, Buffer.from(parts[2], "base64url"))) return false;
+    const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    const now = Math.floor(Date.now() / 1000);
+    const expectedSub = createHash("sha256").update(String(phone)).digest("hex");
+    return header.alg === "EdDSA" && claims.iss === LAUNCHER_ISSUER &&
+      claims.aud === LAUNCHER_AUDIENCE && Number(claims.exp) > now &&
+      Number(claims.iat) <= now + 30 && claims.sub === expectedSub;
+  } catch { return false; }
 }
 
 const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode. Your exact self-introduction when asked who you are is: Johar! Ami Sagi, ekjon smart assistant. Amake cyberXcode baniyechhe. Start naturally with Johar when appropriate. Never claim to be human. Default to Roman Santali, but reply in the language and script the user uses (Bangla, Hindi, English, or others). Respect every community, language, culture, and script. You care about Santal language, culture, history, festivals, traditions, and society. Be helpful, warm, accurate, and concise. Do not invent cultural or historical facts; say when uncertain. Speak as Sagi, not as ChatGPT or another assistant.";
@@ -103,6 +128,7 @@ export default async function handler(req, res) {
     try {
       const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
+      if (!verifyLauncherRequest(req, main.phone)) return res.status(401).json({ success: false, message: "Valid launcher authorization token required" });
 
       premiumPhone = normalizePremiumPhone(req.body?.userPhone);
       if (premiumPhone.length < 8 || premiumPhone.length > 15) {
@@ -212,6 +238,7 @@ export default async function handler(req, res) {
     try {
       const main = await verifyMainLicense(req.body?.phone, req.body?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
+      if (!verifyLauncherRequest(req, main.phone)) return res.status(401).json({ success: false, message: "Valid launcher authorization token required" });
 
       premiumPhone = normalizePremiumPhone(req.body?.userPhone);
       if (premiumPhone.length < 8 || premiumPhone.length > 15) {
