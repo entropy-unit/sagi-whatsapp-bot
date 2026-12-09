@@ -104,8 +104,13 @@ export default async function handler(req, res) {
     try {
       const main = await verifyMainLicense(req.query?.phone, req.query?.serial);
       if (!main.ok) return res.status(main.status).json({ success: false, message: main.message });
-      if (main.owner) return res.json({ success: true, owner: true, active: true, unlimited: true });
-      const premium = await getPremium(main.phone);
+      if (!verifyLauncherRequest(req, main.phone)) return res.status(401).json({ success: false, message: "Valid launcher authorization token required" });
+      const targetPhone = normalizePremiumPhone(req.query?.userPhone || main.phone);
+      if (targetPhone.length < 8 || targetPhone.length > 15) return res.status(400).json({ success: false, message: "A valid WhatsApp userPhone is required" });
+      const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
+      const isOwner = Boolean(main.owner && ownerPhone && targetPhone === ownerPhone && targetPhone === main.phone);
+      if (isOwner) return res.json({ success: true, owner: true, active: true, unlimited: true });
+      const premium = await getPremium(targetPhone);
       const active = Boolean(premium && premium.status === "active" &&
         (premium.expiresAt == null || Date.now() < Number(premium.expiresAt)) &&
         Number(premium.credits) > 0);
