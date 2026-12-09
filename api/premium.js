@@ -5,6 +5,25 @@ import {
   verifyMainLicense, normalizePremiumPhone
 } from "../lib/premium.js";
 
+async function callNormalAI(prompt) {
+  const response = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "openai",
+      messages: [{ role: "user", content: prompt }]
+    }),
+    signal: AbortSignal.timeout(45000)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(String(payload?.error?.message || `Normal AI returned HTTP ${response.status}`).slice(0, 300));
+  }
+  const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
+  if (!answer) throw new Error("Normal AI returned an empty answer");
+  return answer;
+}
+
 const SYSTEM_PROMPT = "You are SAGI, a smart AI assistant created by cyberXcode. Your exact self-introduction when asked who you are is: Johar! Ami Sagi, ekjon smart assistant. Amake cyberXcode baniyechhe. Start naturally with Johar when appropriate. Never claim to be human. Default to Roman Santali, but reply in the language and script the user uses (Bangla, Hindi, English, or others). Respect every community, language, culture, and script. You care about Santal language, culture, history, festivals, traditions, and society. Be helpful, warm, accurate, and concise. Do not invent cultural or historical facts; say when uncertain. Speak as Sagi, not as ChatGPT or another assistant.";
 
 export default async function handler(req, res) {
@@ -97,6 +116,21 @@ export default async function handler(req, res) {
 
       const ownerPhone = normalizePremiumPhone(process.env.OWNER_PHONE);
       const isOwner = Boolean(ownerPhone && premiumPhone === ownerPhone);
+
+      // Owner gets DeepSeek without credits. Users with no Premium record get free Normal AI.
+      if (!isOwner) {
+        const existingPremium = await getPremium(premiumPhone);
+        if (!existingPremium) {
+          const answer = await callNormalAI(prompt);
+          return res.json({
+            success: true,
+            answer: answer.slice(0, 6000),
+            owner: false,
+            premium: false,
+            credits: null
+          });
+        }
+      }
 
       if (!isOwner) {
         const reservation = await reservePremiumCredit(premiumPhone);
