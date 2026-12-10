@@ -11,8 +11,19 @@ async function openPay(plan,amount,premiumAddon=false){
  try{
   const response=await fetch("/api/payment?plan="+encodeURIComponent(currentPlan+(currentPremiumAddon?" + Premium Command Pack":""))+"&amount="+currentAmount);
   const data=await response.json();if(!response.ok||!data.success||!data.upiLink)throw new Error(data.message||"Payment service unavailable");
-  byId("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data="+encodeURIComponent(data.upiLink);
-  byId("qrName").textContent=data.upiName||"SAGA-SAGI AI";byId("qrUpiText").textContent=data.maskedUpi||"UPI details are protected";
+  byId("qrName").textContent=data.upiName||"SAGA-SAGI AI";
+  byId("qrUpiText").textContent=data.maskedUpi||"UPI details are protected";
+  const qrHost=byId("qrCode"),qrImage=byId("qrImg"),qrStatus=byId("qrStatus");
+  if(qrHost)qrHost.innerHTML="";
+  if(window.QRCode&&qrHost){
+   qrHost.hidden=false;qrHost.style.display="grid";
+   new QRCode(qrHost,{text:data.upiLink,width:220,height:220,colorDark:"#101010",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+   if(qrImage)qrImage.hidden=true;
+   if(qrStatus)qrStatus.textContent="Scan with any UPI app";
+  }else{
+   if(qrHost)qrHost.style.display="none";
+   if(qrImage){qrImage.hidden=false;qrImage.src="https://quickchart.io/qr?size=240&text="+encodeURIComponent(data.upiLink);qrImage.onerror=()=>{if(qrStatus)qrStatus.textContent="QR could not load. Please try again or contact support.";};}
+  }
   byId("payModal").classList.add("show");
  }catch(error){alert("Payment service unavailable: "+error.message+". Please contact @cyberix.code.");}
 }
@@ -30,8 +41,8 @@ async function registerUser(){
   result.textContent="Registration saved. Please complete payment; license activation is manual.";
   const account=byId("myAccount");account.style.display="block";account.textContent="Registered: "+name+" · "+plan+" · "+(premiumAddon?"Premium add-on included":"Core license only")+" · Pending payment verification";
   const mailBody=encodeURIComponent("New SAGA-SAGI registration\nName: "+name+"\nWhatsApp: "+phone+"\nDevice serial: "+serial+"\nPlan: "+plan+"\nPremium Command Pack: "+(premiumAddon?"Yes (+₹50 / 50 AI credits)":"No")+"\nTotal: ₹"+total+"\nPlease verify payment manually.");
-  window.location.href="mailto:cyberix.code@gmail.com?subject="+encodeURIComponent("SAGA-SAGI AI Registration & Payment")+"&body="+mailBody;
-  setTimeout(()=>openPay(plan,total,premiumAddon),900);
+  window.__sagiPaymentEmail = { subject: "SAGA-SAGI AI Registration & Payment", body: mailBody };
+  await openPay(plan,total,premiumAddon);
  }catch(error){result.textContent="Registration error: "+error.message;}
 }
 function paymentDone(){
