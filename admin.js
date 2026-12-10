@@ -66,11 +66,12 @@ async function loadAll() {
   const results = await Promise.allSettled([renderUsers(), renderLicenses(), renderPremiumKeys()]);
   let authorized = true;
   const targets = ["userList", "list", "premiumList"];
+  const columnSpans = [7, 6, 5];
   results.forEach((result, index) => {
     if (result.status === "rejected") {
       const error = result.reason;
       document.getElementById(targets[index]).innerHTML =
-        '<tr><td colspan="7">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
+        '<tr><td colspan="' + columnSpans[index] + '">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
       if (error.status === 401) authorized = false;
     }
   });
