@@ -1146,3 +1146,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .register-avatar{max-height:250px;object-fit:contain}
 @media(max-width:1050px){.dashboard-hero{grid-template-columns:minmax(160px,28%) minmax(0,1fr);grid-template-rows:auto auto auto;min-height:0}.welcome-heading{grid-column:2;grid-row:1;position:relative;top:auto}.hero-person{grid-column:1;grid-row:1/3;min-height:500px}.dashboard-copy{grid-column:2;grid-row:2;padding:12px}.sagi-chat-widget{grid-column:1/-1;grid-row:3}.sagi-chat-widget .chat-panel{min-height:440px;max-height:520px}.quick-license{grid-column:1/-1;grid-row:4}.hero-culture{grid-column:1/-1;grid-row:5}}
 @media(max-width:650px){.dashboard-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;padding:18px 12px}.welcome-heading{grid-column:1;grid-row:1}.hero-person{grid-column:1;grid-row:2;min-height:460px;height:56vh;max-height:590px}.dashboard-copy{grid-column:1;grid-row:3;padding:12px}.sagi-chat-widget{grid-column:1;grid-row:4}.sagi-chat-widget .chat-panel{min-height:430px}.quick-license{grid-column:1;grid-row:5}.hero-culture{grid-column:1;grid-row:6;flex-wrap:wrap}}
+
+/* Desktop hero spacing: central welcome + serial tile + heritage strip */
+.dashboard-hero{grid-template-rows:minmax(570px,1fr) auto auto;min-height:900px}
+.welcome-heading{left:25%;width:50%;top:8px}
+.quick-license{grid-column:2;grid-row:2;min-height:76px}
+.hero-culture{grid-column:1/-1;grid-row:3}
+body{font-family:'Noto Sans Ol Chiki','DM Sans',sans-serif}
+@media(max-width:1050px){.dashboard-hero{grid-template-rows:auto auto auto auto auto;min-height:0}.welcome-heading{left:auto;width:100%}.hero-culture{grid-row:5}}
+@media(max-width:650px){.dashboard-hero{grid-template-rows:auto auto auto auto auto auto}.welcome-heading{left:auto;width:100%}.hero-culture{grid-row:6}}
