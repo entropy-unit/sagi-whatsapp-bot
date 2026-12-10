@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const hero=document.querySelector(".dashboard-hero"),chatWidget=byId("sagiChatWidget"),chatPanel=byId("chatPanel");
  if(hero&&chatWidget){hero.appendChild(chatWidget);chatWidget.classList.add("hero-chat-docked");}
  if(chatPanel){chatPanel.hidden=false;}
- // Ol Chiki-first site labels; no Roman Santali interface or Google Translate.
+ // Ol Chiki-first site labels; no external page translator.
  document.documentElement.lang="sat-Olck";
  // Theme setting: Auto rotates on each fresh visit; explicit choices persist.
  const themeSelect=byId("themeMode"),saved=localStorage.getItem("sagi-theme")||"auto",themes=["midnight","aurora","violet"];
