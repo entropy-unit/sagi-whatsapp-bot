@@ -84,6 +84,7 @@ async function renderUsers() {
     const phone = String(u.phone || "");
     return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(u.serial) + '</td><td>' + escapeHtml(u.plan) +
+      '</td><td>' + escapeHtml(u.premiumAddonRequested ? "Requested (+₹50)" : "No") +
       '</td><td>' + escapeHtml(u.status) + '</td><td>' +
       '<button class="ok" onclick="approveUser(' + "'" + escapeHtml(phone) + "'" + ')">Approve + Create License</button> ' +
       '<button class="del" onclick="delUser(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
