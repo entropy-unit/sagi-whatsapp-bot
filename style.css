@@ -1061,3 +1061,43 @@ body{background-color:#050719}
 @media(max-width:1050px){.dashboard-hero{grid-template-columns:minmax(220px,34%) minmax(260px,1fr)}.hero-person{grid-column:1;grid-row:2/4;min-height:560px}.dashboard-copy{grid-column:2;grid-row:2}.quick-license{grid-column:2;grid-row:3}.hero-culture{grid-column:1/3;grid-row:4}.language-rail{grid-column:1/3;grid-row:5}}
 @media(max-width:650px){body:before{background-attachment:scroll}.dashboard-hero{grid-template-columns:1fr;grid-template-rows:auto;gap:14px;padding-top:22px}.welcome-heading{grid-column:1;grid-row:1;padding-bottom:4px}.welcome-heading h2{font-size:clamp(31px,9vw,46px)}.welcome-eyebrow{font-size:8px;letter-spacing:2px}.hero-person{grid-column:1;grid-row:2;min-height:500px;height:68vh;max-height:650px}.hero-person>img{min-height:0;max-height:100%;width:100%}.dashboard-copy{grid-column:1;grid-row:3}.quick-license{grid-column:1;grid-row:4}.language-rail{grid-column:1;grid-row:5}.hero-culture{grid-column:1;grid-row:6}}
 @media(prefers-reduced-motion:reduce){.hero-person>img{transition:none!important}}
+
+
+/* SAGA-SAGI accessible menu, display settings, About screens and Sagi help chat */
+.menu-toggle,.settings-toggle{border:1px solid rgba(151,143,255,.38);background:rgba(94,86,190,.16);color:var(--text,#fff);border-radius:14px;padding:10px 14px;min-height:44px;backdrop-filter:blur(18px);cursor:pointer;font:inherit}
+.menu-toggle{display:none}
+.about-screen{scroll-margin-top:90px}
+.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.about-glass{padding:clamp(22px,4vw,38px);border:1px solid rgba(172,164,255,.28);border-radius:26px;background:linear-gradient(140deg,rgba(124,106,255,.17),rgba(52,188,255,.07));backdrop-filter:blur(24px);box-shadow:inset 0 1px rgba(255,255,255,.2),0 22px 65px rgba(0,0,0,.22)}
+.about-glass h3{font-size:clamp(21px,2vw,29px);margin:10px 0}
+.about-glass p{color:var(--muted,#c5c9e7);line-height:1.8}
+.about-symbol{font-size:44px;color:#9b8cff;text-shadow:0 0 28px #856eff}
+.sagi-chat-widget{position:fixed;right:22px;bottom:22px;z-index:9998;font-family:inherit}
+.chat-launcher{display:flex;align-items:center;gap:10px;border:1px solid rgba(157,145,255,.5);border-radius:999px;padding:12px 18px;background:linear-gradient(120deg,#6549dc,#197ec8);color:white;box-shadow:0 10px 38px rgba(78,66,220,.48);font-weight:800;cursor:pointer;min-height:54px}
+.chat-avatar{font-size:25px}.chat-launcher i{font-size:9px;color:#83ffc4}
+.chat-panel{position:absolute;right:0;bottom:68px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100dvh - 120px));border:1px solid rgba(173,165,255,.38);border-radius:24px;overflow:hidden;background:rgba(12,16,43,.94);backdrop-filter:blur(28px);box-shadow:0 24px 90px rgba(0,0,0,.55);color:#f6f5ff;display:flex;flex-direction:column}
+.chat-panel[hidden],.settings-panel[hidden]{display:none}
+.chat-header,.settings-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:linear-gradient(110deg,rgba(116,84,255,.42),rgba(24,151,219,.28));border-bottom:1px solid rgba(255,255,255,.12)}
+.chat-header small{display:block;color:#c8d4ff;margin-top:4px}.chat-header button,.settings-head button{background:none;border:0;color:inherit;font-size:25px;cursor:pointer}
+.chat-messages{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
+.sagi-message,.user-message{max-width:90%;padding:11px 13px;border-radius:16px;line-height:1.55;font-size:13px;white-space:pre-wrap}
+.sagi-message{align-self:flex-start;background:rgba(120,106,255,.2);border:1px solid rgba(165,151,255,.18)}
+.user-message{align-self:flex-end;background:linear-gradient(120deg,#5943bd,#176ea9)}
+.chat-suggestions{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px}.chat-suggestions button{white-space:nowrap;border:1px solid rgba(161,153,255,.3);background:rgba(117,104,255,.12);color:#e7e5ff;border-radius:999px;padding:7px 10px;font-size:11px}
+#sagiChatForm{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.12)}
+#sagiChatInput{min-width:0;flex:1;border:1px solid rgba(160,153,255,.28);border-radius:12px;padding:12px;background:rgba(255,255,255,.08);color:white}
+#sagiChatForm button{border:0;border-radius:12px;padding:0 15px;background:#7661f2;color:white;font-weight:800}
+.settings-panel{position:fixed;z-index:9999;right:20px;top:86px;width:min(320px,calc(100vw - 40px));padding:0 0 16px;border:1px solid rgba(173,165,255,.35);border-radius:20px;background:rgba(12,16,43,.96);backdrop-filter:blur(26px);color:#fff;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+.settings-panel label,.settings-panel p{display:block;margin:14px 16px 7px;font-size:13px;color:#d8dcff}
+.settings-panel select{display:block;width:calc(100% - 32px);margin:8px 16px;padding:11px;border-radius:10px;background:#171d48;color:white;border:1px solid #6662ba}
+.settings-panel p{font-size:11px;line-height:1.6;color:#aeb9e6}
+body[data-theme="light"]{--text:#171638;--muted:#555a7b;background:#e9edff;color:#171638}
+body[data-theme="light"] .site-nav,body[data-theme="light"] .about-glass{background:rgba(255,255,255,.62);color:#171638}
+body[data-theme="light"] .section-heading,body[data-theme="light"] .faq-section{color:#171638}
+body[data-theme="default"]{--text:#f8f7ff;--muted:#c8c8e9}
+body[data-theme="midnight"]{background:#030615;color:#eef2ff}
+body[data-theme="aurora"]{background:#071b2a;color:#f2fcff}
+body[data-theme="violet"]{background:#160c2d;color:#fff}
+body[data-theme="light"] .nav-links a{color:#292448}
+@media(max-width:980px){.menu-toggle{display:inline-flex;align-items:center;gap:6px}.site-nav{position:relative;flex-wrap:wrap}.nav-links{display:none;position:absolute;z-index:999;top:calc(100% + 8px);left:12px;right:12px;padding:14px;border:1px solid rgba(160,150,255,.35);border-radius:18px;background:rgba(9,13,38,.97);backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.4);flex-direction:column;gap:4px}.nav-links.open{display:flex}.nav-links a{padding:12px}.about-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.sagi-chat-widget{right:12px;bottom:12px}.chat-launcher{padding:10px 14px}.settings-panel{right:12px;top:76px}}
