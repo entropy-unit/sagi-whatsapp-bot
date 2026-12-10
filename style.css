@@ -1101,3 +1101,48 @@ body[data-theme="violet"]{background:#160c2d;color:#fff}
 body[data-theme="light"] .nav-links a{color:#292448}
 @media(max-width:980px){.menu-toggle{display:inline-flex;align-items:center;gap:6px}.site-nav{position:relative;flex-wrap:wrap}.nav-links{display:none;position:absolute;z-index:999;top:calc(100% + 8px);left:12px;right:12px;padding:14px;border:1px solid rgba(160,150,255,.35);border-radius:18px;background:rgba(9,13,38,.97);backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.4);flex-direction:column;gap:4px}.nav-links.open{display:flex}.nav-links a{padding:12px}.about-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.sagi-chat-widget{right:12px;bottom:12px}.chat-launcher{padding:10px 14px}.settings-panel{right:12px;top:76px}}
+
+/* Reference-matched SAGA-SAGI neon glass dashboard */
+:root{--bg:#030b2b;--text:#f6f4ff;--muted:#c4d3ff;--purple:#8b5cff;--cyan:#00d9ff}
+body{background:#030b2b url("https://commons.wikimedia.org/wiki/Special:FilePath/Santhal_tribes_dancing_in_BAHA_PARAB_%28Sarhul_festival%29.jpg") center/cover fixed no-repeat!important;color:#f7f5ff}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(115deg,rgba(1,5,35,.86),rgba(5,12,65,.72) 48%,rgba(0,10,40,.9)),radial-gradient(circle at 50% 20%,rgba(74,41,255,.28),transparent 45%);pointer-events:none}
+.site-nav{background:rgba(4,10,48,.72)!important;border:1px solid rgba(100,160,255,.48)!important;box-shadow:0 0 28px rgba(28,120,255,.25),inset 0 1px rgba(255,255,255,.15)!important;backdrop-filter:blur(24px) saturate(180%)}
+.brand-mark{background:linear-gradient(135deg,#d34aff,#09d8ff)!important;color:#fff!important;box-shadow:0 0 24px #4e9fff;animation:logo3d 5s ease-in-out infinite}
+.brand-light{color:#74e9ff!important}
+.dashboard-hero{width:min(99%,1660px);min-height:800px;grid-template-columns:minmax(210px,25%) minmax(340px,1fr) minmax(270px,25%);grid-template-rows:minmax(570px,1fr) auto;gap:14px;padding:26px 22px 18px;margin:16px auto 28px;border-radius:30px;border:1px solid rgba(93,161,255,.65);background:linear-gradient(115deg,rgba(3,8,45,.55),rgba(8,14,68,.48)),url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85") center/cover!important;box-shadow:0 0 60px rgba(0,109,255,.28),inset 0 0 60px rgba(70,70,255,.15)}
+.dashboard-hero:before{background:radial-gradient(circle at 10% 40%,rgba(247,55,255,.22),transparent 26%),radial-gradient(circle at 88% 10%,rgba(0,220,255,.22),transparent 30%);animation:ambientGlow 7s ease-in-out infinite alternate}
+.welcome-heading{grid-column:2;grid-row:1;position:absolute;top:5px;left:0;width:100%;padding:0 8px;text-align:center;z-index:4}
+.welcome-heading h2{font-family:'Noto Sans Ol Chiki','DM Sans',sans-serif;font-size:clamp(24px,3.3vw,43px);letter-spacing:0;color:#fff}
+.welcome-heading p{font-family:'Noto Sans Ol Chiki',sans-serif;color:#d9eaff}
+.hero-person{grid-column:1;grid-row:1;min-height:570px;height:100%;align-self:stretch}
+.hero-person>img{width:100%;height:100%;max-height:690px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 24px rgba(49,191,255,.58)) drop-shadow(0 0 34px rgba(211,67,255,.3))}
+.hero-person .sagi-dust-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.dashboard-copy{grid-column:2;grid-row:1;align-self:center;padding:75px 8px 8px;text-align:center}
+.hero-infinity{font-size:clamp(90px,13vw,170px);background:linear-gradient(100deg,#e94cff,#8a5cff,#08e5ff);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(24,194,255,.8));}
+.dashboard-copy h1{font-size:clamp(42px,5.2vw,76px);text-shadow:0 0 26px rgba(138,110,255,.55)}
+.dashboard-copy h1 em{background:linear-gradient(90deg,#ffb6ff,#8ceaff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.dashboard-copy .hero-johar{color:#ffe1a4;font-size:clamp(23px,3vw,42px);font-style:italic;text-shadow:0 0 22px rgba(255,190,90,.45)}
+.dashboard-copy .hero-tagline,.dashboard-copy .hero-lead{color:#e0eaff}
+.dashboard-copy .hero-pills span{background:rgba(65,110,255,.16);border:1px solid rgba(110,180,255,.38);border-radius:14px;padding:7px 10px}
+.dashboard-copy .button-cream{background:linear-gradient(110deg,#8c57ff,#16c9ff);color:#fff}
+.quick-license{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px!important;border:1px solid rgba(117,183,255,.55)!important;background:rgba(14,23,75,.48)!important;backdrop-filter:blur(24px)!important}
+.quick-license p{margin:0}.quick-license input{max-width:210px}
+.hero-culture{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;gap:12px;margin-top:0;position:relative;z-index:2}
+.culture-mini{width:clamp(95px,13vw,170px);height:100px;border:1px solid rgba(113,179,255,.48);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.1);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.culture-mini img{width:100%;height:74px;object-fit:cover}.culture-mini span{display:block;text-align:center;font-size:10px;color:#fff;padding:3px}
+.sagi-chat-widget{grid-column:3;grid-row:1;position:relative!important;right:auto!important;bottom:auto!important;align-self:stretch;z-index:8;display:flex;flex-direction:column}
+.sagi-chat-widget .chat-launcher{display:none}
+.sagi-chat-widget .chat-panel{position:relative;right:auto;bottom:auto;width:100%;height:100%;min-height:520px;max-height:680px;display:flex!important;border:1px solid rgba(105,186,255,.72);border-radius:22px;background:rgba(5,13,58,.72);backdrop-filter:blur(28px) saturate(160%);box-shadow:0 0 32px rgba(0,152,255,.35),inset 0 1px rgba(255,255,255,.2)}
+.sagi-chat-widget .chat-panel[hidden]{display:flex!important}
+.chat-header{background:linear-gradient(110deg,rgba(125,75,255,.48),rgba(0,176,255,.3))}
+.chat-suggestions button{border-color:rgba(100,193,255,.4);background:rgba(81,105,255,.17)}
+#sagiChatForm button{background:linear-gradient(110deg,#8d50ff,#00bce9)}
+.plan-card,.screen-card,.verify-panel,.register-panel,.about-glass,.contact-links,.premium-art,.premium-copy{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(65,100,255,.055))!important;border:1px solid rgba(148,180,255,.3)!important;backdrop-filter:blur(24px) saturate(160%)!important;box-shadow:0 22px 60px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.16)!important;color:#f6f4ff}
+.plan-card p,.plan-card li,.fine-print,.section-heading p{color:#cbd8ff}
+.plan-card h3,.section-heading h2,.contact-copy h2,.verify-panel h2,.register-intro h2{color:#fff}
+.plan-lifetime{background:linear-gradient(145deg,rgba(255,216,115,.28),rgba(147,92,18,.25),rgba(255,255,255,.07))!important;border:1px solid rgba(255,213,104,.9)!important;box-shadow:0 0 36px rgba(255,192,58,.2),inset 0 1px rgba(255,239,190,.5)!important}
+.lifetime-gold-button{background:linear-gradient(110deg,#ffe9a0,#d99a24,#fff0ad)!important;color:#3b2600!important;box-shadow:0 0 22px rgba(255,204,85,.48)}
+.site-footer{background:rgba(4,10,48,.75);border-top:1px solid rgba(104,170,255,.35);color:#d9e7ff}
+.register-avatar{max-height:250px;object-fit:contain}
+@media(max-width:1050px){.dashboard-hero{grid-template-columns:minmax(160px,28%) minmax(0,1fr);grid-template-rows:auto auto auto;min-height:0}.welcome-heading{grid-column:2;grid-row:1;position:relative;top:auto}.hero-person{grid-column:1;grid-row:1/3;min-height:500px}.dashboard-copy{grid-column:2;grid-row:2;padding:12px}.sagi-chat-widget{grid-column:1/-1;grid-row:3}.sagi-chat-widget .chat-panel{min-height:440px;max-height:520px}.quick-license{grid-column:1/-1;grid-row:4}.hero-culture{grid-column:1/-1;grid-row:5}}
+@media(max-width:650px){.dashboard-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;padding:18px 12px}.welcome-heading{grid-column:1;grid-row:1}.hero-person{grid-column:1;grid-row:2;min-height:460px;height:56vh;max-height:590px}.dashboard-copy{grid-column:1;grid-row:3;padding:12px}.sagi-chat-widget{grid-column:1;grid-row:4}.sagi-chat-widget .chat-panel{min-height:430px}.quick-license{grid-column:1;grid-row:5}.hero-culture{grid-column:1;grid-row:6;flex-wrap:wrap}}
