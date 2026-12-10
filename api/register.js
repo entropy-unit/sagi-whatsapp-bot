@@ -1,4 +1,4 @@
-import { getJSON, setJSON, addToIndex, deleteKey } from "../lib/redis.js";
+import { setJSON, addToIndex, deleteKey } from "../lib/redis.js";
 import { normalizePlan } from "../lib/license.js";
 
 export default async function handler(req, res) {
@@ -21,10 +21,11 @@ export default async function handler(req, res) {
       premiumAddonRequested: premiumAddon, premiumAddonAmount: premiumAddon ? 50 : 0,
       status: "Pending - Payment Verification", date: new Date().toISOString()
     };
-    const saved = await setJSON(\`saga:user:\${cleanPhone}\`, user, { nx: true });
+    const userKey = "saga:user:" + cleanPhone;
+    const saved = await setJSON(userKey, user, { nx: true });
     if (saved !== "OK") return res.status(409).json({ success: false, message: "Account already exists!" });
     try { await addToIndex("saga:users:index", cleanPhone); }
-    catch (indexError) { await deleteKey(\`saga:user:\${cleanPhone}\`); throw indexError; }
+    catch (indexError) { await deleteKey(userKey); throw indexError; }
     return res.status(201).json({
       success: true, message: "Registration saved",
       user: { name: user.name, phone: user.phone, plan: user.plan, premiumAddonRequested: user.premiumAddonRequested, status: user.status }
