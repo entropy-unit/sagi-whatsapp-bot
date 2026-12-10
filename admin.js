@@ -70,7 +70,7 @@ async function loadAll() {
     if (result.status === "rejected") {
       const error = result.reason;
       document.getElementById(targets[index]).innerHTML =
-        '<tr><td colspan="6">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
+        '<tr><td colspan="7">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
       if (error.status === 401) authorized = false;
     }
   });
@@ -87,7 +87,7 @@ async function renderUsers() {
       '</td><td>' + escapeHtml(u.status) + '</td><td>' +
       '<button class="ok" onclick="approveUser(' + "'" + escapeHtml(phone) + "'" + ')">Approve + Create License</button> ' +
       '<button class="del" onclick="delUser(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
-  }).join("") || '<tr><td colspan="6">No registered users yet.</td></tr>';
+  }).join("") || '<tr><td colspan="7">No registered users yet.</td></tr>';
 }
 async function approveUser(phone) {
   try {
