@@ -148,3 +148,49 @@ document.addEventListener("DOMContentLoaded",()=>{
  window.addEventListener("scroll",schedule,{passive:true});
  resize();schedule();
 });
+
+
+/* Native lightweight language packs: no Google Translate widget or third-party page translation */
+(()=>{
+ const packs={
+ en:{navHome:"Home",navPlans:"Plans",navFeatures:"Features",navProjects:"Projects",navAbout:"About",welcome:"Johar! Welcome, Everyone!",faq:"Questions, answered.",aboutTitle:"Technology with roots and purpose.",chatIntro:"Johar! 🌸 Ask me about SAGA-SAGI, plans, payment, Premium, WhatsApp bot or cyberXCode."},
+ bn:{navHome:"হোম",navPlans:"প্ল্যান",navFeatures:"ফিচার",navProjects:"প্রকল্প",navAbout:"আমাদের সম্পর্কে",welcome:"জোহার! সবাইকে স্বাগতম!",faq:"আপনার প্রশ্নের উত্তর",aboutTitle:"শিকড়ের সঙ্গে প্রযুক্তির ভবিষ্যৎ।",chatIntro:"জোহার! 🌸 SAGA-SAGI, প্ল্যান, পেমেন্ট, Premium, WhatsApp Bot বা cyberXCode সম্পর্কে আমাকে জিজ্ঞেস করুন।"},
+ hi:{navHome:"होम",navPlans:"प्लान",navFeatures:"विशेषताएँ",navProjects:"प्रोजेक्ट",navAbout:"हमारे बारे में",welcome:"जोहार! आप सभी का स्वागत है!",faq:"आपके सवालों के जवाब",aboutTitle:"जड़ों से जुड़ी तकनीक और भविष्य।",chatIntro:"जोहार! 🌸 SAGA-SAGI, प्लान, भुगतान, Premium, WhatsApp Bot या cyberXCode के बारे में पूछें।"},
+ sat:{navHome:"Home",navPlans:"Plans",navFeatures:"Features",navProjects:"Projects",navAbout:"About",welcome:"Johar! Ape do serenj kana!",faq:"Question ko jawab",aboutTitle:"Amak hor ar technology.",chatIntro:"Johar! 🌸 SAGA-SAGI, plan, payment, Premium, WhatsApp bot men puchho."}
+ };
+ const keys=["navHome","navPlans","navFeatures","navProjects","navAbout"];
+ function apply(lang){const p=packs[lang]||packs.en;document.documentElement.lang=lang==="sat"?"sat":lang;
+ keys.forEach(k=>document.querySelectorAll('[data-i18n="'+k+'"]').forEach(el=>el.textContent=p[k]));
+ const wh=document.querySelector(".welcome-heading h2");if(wh)wh.textContent=p.welcome;
+ const fh=document.querySelector("#faq .section-heading h2");if(fh)fh.textContent=p.faq;
+ const ah=document.querySelector("#about .section-heading h2");if(ah)ah.textContent=p.aboutTitle;
+ const intro=document.querySelector("#chatMessages .sagi-message");if(intro)intro.textContent=p.chatIntro;
+ }
+ const select=document.getElementById("siteLanguage");if(select){const saved=localStorage.getItem("sagi-language")||"auto";const detected=(navigator.language||"en").toLowerCase();const auto=detected.startsWith("bn")?"bn":detected.startsWith("hi")?"hi":"en";select.value=saved;apply(saved==="auto"?auto:saved);select.addEventListener("change",()=>{localStorage.setItem("sagi-language",select.value);apply(select.value==="auto"?(detected.startsWith("bn")?"bn":detected.startsWith("hi")?"hi":"en"):select.value);});}
+ /* Per-refresh theme roulette, with persistent manual override */
+ const themeSelect=document.getElementById("themeMode"),themeSaved=localStorage.getItem("sagi-theme")||"auto";
+ const themes=["midnight","aurora","violet"];
+ function setTheme(mode){const actual=mode==="auto"?themes[Math.floor(Math.random()*themes.length)]:mode==="dark"?"midnight":mode;document.body.dataset.theme=actual;if(themeSelect)themeSelect.value=mode;}
+ setTheme(themeSaved);if(themeSelect){themeSelect.value=themeSaved;themeSelect.addEventListener("change",()=>{localStorage.setItem("sagi-theme",themeSelect.value);setTheme(themeSelect.value);});}
+ const menu=document.getElementById("menuToggle"),links=document.getElementById("mainNavLinks");
+ menu?.addEventListener("click",()=>{const open=links.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.querySelector("span").textContent=open?"Close":"Menu";});
+ links?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
+ const panel=document.getElementById("settingsPanel");document.getElementById("settingsToggle")?.addEventListener("click",()=>panel.hidden=!panel.hidden);document.getElementById("settingsClose")?.addEventListener("click",()=>panel.hidden=true);
+ const chat=document.getElementById("chatPanel"),messages=document.getElementById("chatMessages");
+ document.getElementById("chatLauncher")?.addEventListener("click",()=>chat.hidden=!chat.hidden);document.getElementById("chatClose")?.addEventListener("click",()=>chat.hidden=true);
+ const knowledge=[
+  [/what is saga|saga-sagi|sagi ai|সাগা|সাগি কী/i,"SAGA-SAGI AI is a multilingual assistant initiative focused on Santali language, culture, history and community knowledge. The vision includes Roman Santali, Ol Chiki, Bengali, Hindi and English."],
+  [/plan|price|দাম|প্ল্যান|lifetime/i,"Website plans: 1 Month ₹199, 3 Months ₹499, 6 Months ₹899, 1 Year ₹1,499, 2 Years ₹2,199, 3 Years ₹2,699 and Lifetime ₹3,000."],
+  [/payment|pay|qr|পেমেন্ট|টাকা/i,"Payment is made by UPI QR. Payment is manually reviewed by the admin; your license is not activated automatically. Save the payment proof and follow the website instructions."],
+  [/premium|₹50|50 credit/i,"The ₹50 Premium add-on provides 50 shared credits for supported Premium AI chat and image-generation actions. It is not unlimited and is separate from the main license."],
+  [/whatsapp|bot|হোয়াটসঅ্যাপ/i,"The SAGA-SAGI WhatsApp Bot provides AI chat and automation features. The website and license APIs can run on Vercel, but the WhatsApp connection needs an always-on runtime such as Termux or a VPS."],
+  [/cyber.?x.?code|cyberx|developer|মেকার/i,"cyberXCode is the maker identity behind this project, exploring software development, automation, AI tools, web experiences, open-source learning and responsible technology."],
+  [/language|বাংলা|santali|ol chiki|ভাষা/i,"Sagi is designed for Roman Santali, Ol Chiki, Bengali, Hindi and English. You can write in the language you are comfortable with. The website currently includes built-in interface translations for English, Bengali, Hindi and basic Roman Santali."],
+  [/license|serial|activate|verify|লাইসেন্স/i,"To request or verify a license, use your WhatsApp number and Serial Number. Payment is manually reviewed before activation. IMEI is not required."],
+  [/contact|support|help|যোগাযোগ/i,"For support, use the Contact section or email cyberix.code@gmail.com."]
+ ];
+ function answer(q){const hit=knowledge.find(([re])=>re.test(q));return hit?hit[1]:"I can help with SAGA-SAGI AI, website plans, payment and QR, Premium credits, WhatsApp Bot, license Serial Number, languages or cyberXCode. Please ask a more specific question. For account-specific issues, contact cyberix.code@gmail.com.";}
+ function send(q){if(!q.trim())return;const u=document.createElement("div");u.className="user-message";u.textContent=q;messages.append(u);const a=document.createElement("div");a.className="sagi-message";a.textContent=answer(q);messages.append(a);messages.scrollTop=messages.scrollHeight;}
+ document.getElementById("sagiChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("sagiChatInput");send(input.value);input.value="";});
+ document.querySelectorAll(".chat-suggestions button").forEach(b=>b.addEventListener("click",()=>send(b.dataset.question||b.textContent)));
+})();
