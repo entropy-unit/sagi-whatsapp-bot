@@ -70,3 +70,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
  }
 });
+
+function setWebsiteLanguage(language){
+ if(!language)return;
+ const attempt=()=>{const combo=document.querySelector(".goog-te-combo");if(combo){combo.value=language;combo.dispatchEvent(new Event("change"));return true;}return false;};
+ if(attempt())return;
+ let tries=0;const timer=setInterval(()=>{tries++;if(attempt()||tries>20)clearInterval(timer);},350);
+}
+document.addEventListener("DOMContentLoaded",()=>{const selector=document.getElementById("siteLanguage");if(selector)selector.addEventListener("change",()=>setWebsiteLanguage(selector.value));});
