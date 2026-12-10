@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const p=progress;
   for(const q of particles){
    const eased=p*p*(3-2*p),x=q.x+q.dx*eased+q.drift*eased+Math.sin(q.seed+eased*5)*eased*10,y=q.y+q.dy*eased;
-   const alpha=q.a*(.18+.82*Math.max(0,1-p*1.15));
+   const alpha=q.a*Math.min(1,p*2.2)*Math.max(0,1-p*.9);
    if(alpha<.025)continue;
    ctx.fillStyle=q.color+alpha+")";ctx.beginPath();ctx.arc(x,y,q.r*(1-.35*p),0,Math.PI*2);ctx.fill();
    if(p>.08&&p<.94&&q.r>1.1){ctx.fillStyle="rgba(139,210,255,"+(alpha*.22)+")";ctx.fillRect(x-2,y-2,4,4);}
@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const update=()=>{
   raf=0;
   const rect=hero.getBoundingClientRect(),vh=window.innerHeight;
-  progress=Math.max(0,Math.min(1,(vh-rect.top)/(vh*.82)));
+  progress=Math.max(0,Math.min(1,(-rect.top)/(Math.max(hero.offsetHeight,vh)*.72)));
   if(progress>.015){portrait.style.opacity=String(Math.max(0,1-progress*1.2));draw();}
   else{portrait.style.opacity="1";ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);}
  };
