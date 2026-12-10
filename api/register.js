@@ -4,7 +4,7 @@ import { normalizePlan } from "../lib/license.js";
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
   try {
-    const { name, phone, serial, plan } = req.body || {};
+    const { name, phone, serial, plan, premiumAddon = false } = req.body || {};
     if (!name || !phone || !serial || !plan) return res.status(400).json({ success: false, message: "Fill all fields" });
     const cleanPhone = String(phone).trim();
     const cleanSerial = String(serial).trim();
@@ -15,16 +15,20 @@ export default async function handler(req, res) {
     let selectedPlan;
     try { selectedPlan = normalizePlan(plan).name; }
     catch { return res.status(400).json({ success: false, message: "Invalid plan" }); }
-    const user = { name: cleanName, phone: cleanPhone, serial: cleanSerial, plan: selectedPlan, status: "Pending - Payment Verification", date: new Date().toISOString() };
-    const saved = await setJSON(`saga:user:${cleanPhone}`, user, { nx: true });
+    if (typeof premiumAddon !== "boolean") return res.status(400).json({ success: false, message: "Invalid Premium add-on selection" });
+    const user = {
+      name: cleanName, phone: cleanPhone, serial: cleanSerial, plan: selectedPlan,
+      premiumAddonRequested: premiumAddon, premiumAddonAmount: premiumAddon ? 50 : 0,
+      status: "Pending - Payment Verification", date: new Date().toISOString()
+    };
+    const saved = await setJSON(\`saga:user:\${cleanPhone}\`, user, { nx: true });
     if (saved !== "OK") return res.status(409).json({ success: false, message: "Account already exists!" });
-    try {
-      await addToIndex("saga:users:index", cleanPhone);
-    } catch (indexError) {
-      await deleteKey(`saga:user:${cleanPhone}`);
-      throw indexError;
-    }
-    return res.status(201).json({ success: true, message: "Registration saved", user: { name: user.name, phone: user.phone, plan: user.plan, status: user.status } });
+    try { await addToIndex("saga:users:index", cleanPhone); }
+    catch (indexError) { await deleteKey(\`saga:user:\${cleanPhone}\`); throw indexError; }
+    return res.status(201).json({
+      success: true, message: "Registration saved",
+      user: { name: user.name, phone: user.phone, plan: user.plan, premiumAddonRequested: user.premiumAddonRequested, status: user.status }
+    });
   } catch (error) {
     console.error("Registration error:", error.message);
     return res.status(500).json({ success: false, message: "Registration service temporarily unavailable" });
