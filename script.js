@@ -48,3 +48,25 @@ async function verifyLicense(){
  try{const response=await fetch("/api/verify?phone="+encodeURIComponent(phone)+"&serial="+encodeURIComponent(serial));const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"License not found or expired");result.textContent="License active · "+(data.user.name||"Customer")+" · "+data.user.plan+" · "+data.user.status;}
  catch(error){result.textContent=error.message;}
 }
+
+
+/* Scroll reveal and subtle card depth */
+document.addEventListener("DOMContentLoaded",()=>{
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(!reduce&&"IntersectionObserver" in window){
+  document.body.classList.add("reveal-ready");
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}});
+  },{threshold:.12});
+  document.querySelectorAll(".feature-card,.plan-card,.culture-tile,.screen-card").forEach((el,i)=>{el.style.transitionDelay=(i%6)*55+"ms";observer.observe(el);});
+ }
+ if(!reduce&&window.matchMedia("(pointer:fine)").matches){
+  document.querySelectorAll(".screen-card,.culture-tile,.feature-card").forEach(card=>{
+   card.addEventListener("pointermove",e=>{
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform="perspective(900px) translateY(-5px) rotateX("+(-y*5)+"deg) rotateY("+(x*6)+"deg)";
+   });
+   card.addEventListener("pointerleave",()=>{card.style.transform="";});
+  });
+ }
+});
