@@ -2,6 +2,7 @@
 const PLAN_PRICES={"1 Month":199,"3 Months":499,"6 Months":899,"1 Year":1499,"2 Years":2199,"3 Years":2699,"Lifetime":3000};
 let currentPlan="Lifetime",currentAmount=3000,currentPremiumAddon=false;
 const byId=id=>document.getElementById(id);
+function choosePlan(plan){const select=byId("rPlan");if(select)select.value=plan;byId("register")?.scrollIntoView({behavior:"smooth",block:"start"});}
 async function openPay(plan,amount,premiumAddon=false){
  currentPlan=String(plan);currentPremiumAddon=Boolean(premiumAddon);currentAmount=Number(amount);
  if(!Number.isSafeInteger(currentAmount)||currentAmount<=0){alert("Invalid plan amount.");return;}
