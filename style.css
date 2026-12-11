@@ -1329,3 +1329,73 @@ input,select,textarea{border:0!important;background:rgba(5,13,45,.28)!important;
 [data-font-mood="outfit"] h1,[data-font-mood="outfit"] h2,[data-font-mood="outfit"] h3{letter-spacing:-.035em}
 [data-font-mood="space-grotesk"] h1,[data-font-mood="space-grotesk"] h2{letter-spacing:-.045em}
 @media(prefers-reduced-motion:reduce){body:after,.dashboard-copy:after,.quick-license:after,.hero-culture:after,.ai-feature:after,.premium-copy:after,.premium-art:after,.verify-panel:after,.register-panel:after,.screen-card:after,.plan-card:after,.faq-item:after,.feature-card:after,.step-card:after,.about-glass:after,.payment-card:after,.button:after,.nav-cta:after,.chat-launcher:after,.settings-toggle:after,.menu-toggle:after,.contact-button:after,.btn-primary:after,.btn-glass:after{animation:none!important}}
+
+/* ═══ Visual polish pass: remove accidental seams and elevate premium ═══ */
+/* No translucent rectangular overlays or section-edge strips behind the content. */
+.site-grain,.site-grain:before,.site-grain:after{border:0!important;outline:0!important;box-shadow:none!important}
+body:before,body:after{border:0!important;outline:0!important}
+main>section{border:0!important;outline:0!important}
+main>section:before,main>section:after{border:0!important;outline:0!important;box-shadow:none!important}
+.hero-stage,.pricing-section,.premium-section,.screens-section,.contact-section,.verify-section,.register-section{
+ border-top:0!important;border-bottom:0!important;outline:0!important;box-shadow:none!important;
+}
+section{background-color:transparent!important}
+.dashboard-hero{background-color:transparent!important}
+.dashboard-hero:before,.dashboard-hero:after{display:none!important}
+.contact-links .contact-button{display:flex!important;gap:13px!important;justify-content:flex-start!important;align-items:center!important;border:0!important;background:rgba(170,205,255,.055)!important;box-shadow:none!important;padding:14px 20px!important}
+.contact-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:800;color:#e6f7ff;background:linear-gradient(145deg,rgba(123,196,255,.23),rgba(155,126,255,.18));box-shadow:0 0 22px rgba(118,177,255,.17),inset 0 1px 0 rgba(255,255,255,.22)}
+.contact-button span:nth-child(2){font-size:14px;font-weight:700;letter-spacing:.02em}
+.contact-button b{margin-left:auto}
+/* Pricing tiers: restrained crystal outline only, no noisy fill or frame. */
+.plans-grid .plan-card{
+ border:1px solid rgba(190,211,255,.38)!important;
+ border-radius:22px!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ overflow:hidden;
+ transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease!important;
+}
+.plans-grid .plan-card:before,.plans-grid .plan-card:after{display:none!important;content:none!important}
+.plans-grid .plan-card:hover{border-color:rgba(176,218,255,.92)!important;box-shadow:0 0 24px rgba(91,170,255,.15)!important;transform:translateY(-5px)!important}
+.plans-grid .plan-card li{border-bottom:0!important}
+.plans-grid .plan-card.plan-featured{border-color:rgba(165,190,255,.72)!important;background:rgba(114,143,255,.055)!important;box-shadow:0 0 30px rgba(124,144,255,.11)!important}
+.plans-grid .plan-card.plan-lifetime{
+ grid-column:2;border:1px solid rgba(255,222,137,.9)!important;
+ background:linear-gradient(135deg,rgba(255,232,169,.16),rgba(255,184,63,.045) 48%,rgba(255,246,207,.12))!important;
+ box-shadow:0 0 24px rgba(255,201,91,.16),inset 0 0 28px rgba(255,226,157,.045)!important;
+ color:#fff4d4!important;animation:premiumAura 3.6s ease-in-out infinite!important;
+}
+.plans-grid .plan-lifetime h3,.plans-grid .plan-lifetime .plan-price,.plans-grid .plan-lifetime .plan-index{color:#ffe6a1!important;text-shadow:0 0 14px rgba(255,219,130,.36)!important}
+.plans-grid .plan-lifetime .button{background:linear-gradient(110deg,#fff0b7,#d9a83f 45%,#fff0bd)!important;color:#39240a!important;border:0!important;box-shadow:0 0 24px rgba(255,205,98,.32),inset 0 1px 0 #fff9dc!important}
+.plans-grid .plan-lifetime .plan-ribbon{background:linear-gradient(110deg,#ffe9a3,#bd8426)!important;color:#3d2605!important}
+/* Premium add-on should visibly feel like a high-tier product. */
+#premium{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 80% 48%,rgba(184,117,255,.23),transparent 34%),radial-gradient(ellipse at 15% 85%,rgba(65,155,255,.20),transparent 40%),linear-gradient(125deg,rgba(10,13,49,.88),rgba(34,20,84,.78),rgba(7,27,68,.88))!important;
+ border:0!important;border-radius:0!important;
+}
+#premium:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 48%,transparent 55%);background-size:220% 100%;animation:premiumSweep 8s ease-in-out infinite}
+#premium .premium-copy,#premium .premium-art{
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+#premium .eyebrow{color:#d8c2ff!important;letter-spacing:.24em}
+#premium h2{color:#fff!important;text-shadow:0 0 25px rgba(157,132,255,.24)}
+#premium h2 em{background:linear-gradient(100deg,#fff3c4,#e8c5ff 48%,#9ddcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#premium .premium-price strong{color:#ffe5a1!important;text-shadow:0 0 22px rgba(255,210,106,.52)}
+#premium .premium-benefits li{color:#f1edff!important}
+#premium .premium-stamp{border:1px solid rgba(255,231,174,.75)!important;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.24),transparent 38%),linear-gradient(145deg,rgba(255,228,164,.25),rgba(143,102,255,.19),rgba(63,165,255,.17))!important;box-shadow:0 0 55px rgba(174,138,255,.26),0 0 90px rgba(255,205,109,.13),inset 0 0 35px rgba(255,255,255,.10)!important;backdrop-filter:blur(18px)!important}
+#premium .premium-stamp b{color:#ffe6a6!important;text-shadow:0 0 18px rgba(255,211,116,.5)}
+#premium .premium-orbit{border-color:rgba(191,172,255,.45)!important;box-shadow:0 0 25px rgba(145,145,255,.19),inset 0 0 22px rgba(120,177,255,.10)!important}
+#premium .button{background:linear-gradient(110deg,#fff0bf,#c99bff 48%,#80caff)!important;color:#171334!important;border:0!important;box-shadow:0 0 28px rgba(167,133,255,.38),0 0 55px rgba(104,188,255,.16)!important;font-weight:900}
+.culture-story{margin:64px auto 0;max-width:1160px;padding-top:20px}
+.culture-story-heading{max-width:650px;margin:0 auto 28px;text-align:center}
+.culture-story-heading h3{font-size:clamp(28px,4vw,46px);margin:12px 0}
+.culture-story-heading p{color:rgba(238,243,255,.78);line-height:1.7}
+.culture-story .hero-culture{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.culture-story .culture-mini{background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden}
+.culture-story .culture-mini img{width:100%;height:clamp(180px,24vw,300px);object-fit:cover;border-radius:18px;filter:saturate(1.1) contrast(1.03);box-shadow:0 16px 38px rgba(0,0,0,.20)}
+.culture-story .culture-mini span{display:block;margin-top:12px;color:#f5f2ff;font-weight:700}
+@keyframes premiumAura{0%,100%{box-shadow:0 0 20px rgba(255,201,91,.11),inset 0 0 25px rgba(255,226,157,.035)}50%{box-shadow:0 0 42px rgba(255,201,91,.25),inset 0 0 36px rgba(255,226,157,.08)}}
+@keyframes premiumSweep{0%,25%{background-position:160% 0}70%,100%{background-position:-160% 0}}
+@media(max-width:760px){.culture-story .hero-culture{grid-template-columns:1fr;gap:18px}.plans-grid .plan-card.plan-lifetime{grid-column:auto}}
