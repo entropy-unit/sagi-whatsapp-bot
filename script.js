@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const themeSelect=byId("themeMode"),saved=localStorage.getItem("sagi-theme")||"auto",themes=["midnight","aurora","violet","light"];
  function setTheme(mode){const actual=mode==="auto"?themes[Math.floor(Math.random()*themes.length)]:mode==="dark"?"midnight":mode==="light"?"light":"default";document.body.dataset.theme=actual;if(themeSelect)themeSelect.value=mode;}
  const backgrounds=["https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85"];
- const bg=backgrounds[Math.floor(Math.random()*backgrounds.length)];document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');
+ const bg=backgrounds[Math.floor(Math.random()*backgrounds.length)];document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');if(hero)hero.style.backgroundImage='linear-gradient(115deg,rgba(3,8,45,.55),rgba(8,14,68,.48)),url("'+bg+'")';
  const fontStyles=[["DM Sans","Playfair Display"],["Outfit","Space Grotesk"],["Manrope","DM Sans"],["Plus Jakarta Sans","Playfair Display"]];
  const font=fontStyles[Math.floor(Math.random()*fontStyles.length)];document.documentElement.style.setProperty("--ui-font",'"'+font[0]+'",sans-serif');document.documentElement.style.setProperty("--display-font",'"'+font[1]+'",serif');document.body.dataset.fontMood=String(Math.floor(Math.random()*4));
 
@@ -82,7 +82,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  const knowledge=[
   [/saga|sagi|ᱥᱟᱜᱟ|ᱥᱟᱜᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ AI ᱫᱚ cyberXCode ᱨᱮᱭᱟᱜ ᱯᱨᱚᱡᱮᱠᱴ ᱠᱟᱱᱟ᱾ It is a community-centred AI initiative to preserve and share Santal language, culture, history and community knowledge. Everyone is welcome."],
   [/mission|vision|goal|purpose|ᱞᱟᱹᱠᱛᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ ᱨᱮᱭᱟᱜ ᱞᱟᱹᱠᱛᱤ ᱫᱚ ᱥᱟᱱᱛᱟᱲ ᱯᱟᱹᱨᱥᱤ, ᱥᱚᱢᱟᱡ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱹᱧᱪᱟᱣ ᱟᱨ ᱯᱟᱥᱱᱟᱣ᱾ The long-term vision includes AI chat, learning, creative tools and supported task automation; some are future goals."],
-  [/culture|santal|santhal|baha|sohrai|sarhul|festival|ᱥᱚᱢᱟᱡ/i,"ᱥᱟᱱᱛᱟᱲ ᱥᱚᱢᱟᱡ, Baha, Sohrai, Sarhul, ᱱᱟᱪ, ᱥᱮᱨᱮᱧ, ᱨᱤᱣᱟᱹᱡ, ᱯᱟᱹᱨᱥᱤ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱵᱚᱛ ᱤᱧ ᱥᱟᱦᱟᱭ ᱠᱟᱛᱮᱫᱟ᱾ Practices may vary by village and community."],
+  [/baha/i,"Baha Parab is associated with flowers, renewal and the relationship between the community and nature. Customs and dates can differ across Santal villages; Sagi should share local knowledge with respect, not present one village's practice as universal."],
+  [/sohrai/i,"Sohrai is a harvest and cattle-related celebration in many communities, with home decoration, art, gratitude and family traditions. The exact rituals differ by region and household."],
+  [/sarhul/i,"Sarhul is a spring festival observed by several Adivasi communities, including Oraon and Munda communities; Santal practices and names can differ. Ask about the specific village or tradition for a more accurate explanation."],
+  [/song|dance|music|ᱱᱟᱪ|ᱥᱮᱨᱮᱧ/i,"Santal songs and dances carry community memory, seasonal rhythms, relationships and celebration. If you share a song name or local context, I can help explain its meaning without claiming every version is the same."],
+  [/culture|santal|santhal|festival|ᱥᱚᱢᱟᱡ/i,"ᱥᱟᱱᱛᱟᱲ ᱥᱚᱢᱟᱡ, Baha, Sohrai, Sarhul, ᱱᱟᱪ, ᱥᱮᱨᱮᱧ, ᱨᱤᱣᱟᱹᱡ, ᱯᱟᱹᱨᱥᱤ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱵᱚᱛ ᱤᱧ ᱥᱟᱦᱟᱭ ᱠᱟᱛᱮᱫᱟ᱾ Customs vary by place and family; tell me the village or topic to narrow it down."],
   [/plan|price|₹|lifetime|ᱯᱞᱟᱱ/i,"Plans: 1 Month ₹199, 3 Months ₹499, 6 Months ₹899, 1 Year ₹1,499, 2 Years ₹2,199, 3 Years ₹2,699 and Lifetime ₹3,000."],
   [/payment|pay|qr|upi|ᱯᱮᱢᱮᱱᱴ/i,"ᱯᱮᱢᱮᱱᱴ ᱫᱚ UPI QR ᱛᱮ ᱦᱩᱭᱩᱜᱼᱟ᱾ Admin checks payments manually. QR scan or screenshot does not automatically activate a license; wait for approval."],
   [/premium|50 credit|₹50/i,"₹50 Premium add-on gives 50 shared credits for supported Premium AI chat and image-generation actions. It is not unlimited and is tied to the main license validity."],
