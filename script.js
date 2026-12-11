@@ -154,3 +154,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   ["pointerup","pointercancel"].forEach(type=>el.addEventListener(type,()=>el.classList.remove("crystal-pressed")));
  });
 })();
+
+// Small global helper used by the quick-license form.
+function copySerialToRegister(){const v=document.getElementById("quickSerial")?.value.trim();if(!v){document.getElementById("quickSerial")?.focus();return;}const target=document.getElementById("rSerial");if(target)target.value=v;document.getElementById("register")?.scrollIntoView({behavior:"smooth"});}
