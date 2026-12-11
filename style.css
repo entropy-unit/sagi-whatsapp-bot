@@ -1200,3 +1200,52 @@ section:not(#pricing) .glass-panel,section:not(#pricing) .verify-panel,section:n
 @keyframes goldButton{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2) drop-shadow(0 0 12px rgba(255,213,94,.65))}}
 @media(max-width:1000px){.dashboard-hero{grid-template-columns:minmax(220px,38%) minmax(0,1fr);grid-template-rows:auto minmax(500px,1fr) auto auto}.hero-person{grid-column:1;grid-row:2;min-height:550px}.dashboard-copy{grid-column:2;grid-row:2}.quick-license{grid-row:3}.hero-culture{grid-row:4}.register-panel{grid-template-columns:1fr 1.2fr}}
 @media(max-width:650px){.dashboard-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;min-height:0}.welcome-heading{grid-column:1;grid-row:1}.hero-person{grid-column:1;grid-row:2;min-height:540px;height:58vh;max-height:640px}.hero-person>img{width:100%;transform:translateY(-12px) scale(1.04);object-position:center top}.dashboard-copy{grid-column:1;grid-row:3}.quick-license{grid-column:1;grid-row:4}.hero-culture{grid-column:1;grid-row:5}.register-panel,.ai-feature{grid-template-columns:1fr}.register-intro{min-height:390px}.register-avatar{height:280px}.ai-feature-portrait{height:310px}.sagi-chat-widget{right:14px!important;bottom:14px!important}}
+
+/* ── SAGA-SAGI crystal glass system ───────────────────────────── */
+:root{--crystal-cyan:rgba(118,226,255,.72);--crystal-blue:rgba(108,146,255,.65);--crystal-violet:rgba(182,137,255,.62);--crystal-white:rgba(255,255,255,.18);--crystal-edge:rgba(192,229,255,.32);--crystal-glow:rgba(66,139,255,.22)}
+body{background-color:#070d2b;color:#f5f7ff}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 14% 12%,rgba(77,119,255,.2),transparent 38%),radial-gradient(ellipse at 86% 32%,rgba(157,87,255,.18),transparent 34%),linear-gradient(140deg,rgba(4,9,38,.7),rgba(10,20,61,.52))}
+.site-nav,.settings-panel,.chat-panel,.glass-panel,.quick-license,.verify-panel,.register-panel,.my-account,.screen-card,.plan-card,.premium-copy,.premium-art,.contact-button,.chat-suggestions button,.faq-item,.feature-card,.step-card,.about-glass,.ai-feature,.ai-feature-copy,.dashboard-copy,.hero-culture,.quick-license,.registration-form,.verify-form,.form-card,.payment-card,.modal-content{
+ position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(125,166,255,.075) 42%,rgba(177,130,255,.11))!important;
+ border:1px solid rgba(206,231,255,.27)!important;border-radius:22px;
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(116,162,255,.14),0 18px 48px rgba(0,0,0,.24),0 0 28px rgba(85,149,255,.09);
+ backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);
+}
+.site-nav:before,.settings-panel:before,.chat-panel:before,.glass-panel:before,.quick-license:before,.verify-panel:before,.register-panel:before,.screen-card:before,.plan-card:before,.premium-copy:before,.premium-art:before,.contact-button:before,.ai-feature:before,.dashboard-copy:before,.hero-culture:before{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.24),transparent 24%,transparent 68%,rgba(150,196,255,.11));opacity:.85
+}
+.site-nav{border-radius:20px!important}
+h1,h2,h3{ text-shadow:0 2px 22px rgba(114,167,255,.18)}
+.eyebrow,.plan-index,.screen-icon{color:#a8dfff!important}
+.button,.nav-cta,.chat-launcher,.settings-toggle,.menu-toggle,.contact-button{border:1px solid rgba(202,233,255,.42)!important;background:linear-gradient(135deg,rgba(114,194,255,.34),rgba(123,107,255,.3),rgba(255,255,255,.1))!important;color:#fff!important;box-shadow:inset 0 1px rgba(255,255,255,.45),0 8px 25px rgba(51,113,255,.19);backdrop-filter:blur(16px);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.button:hover,.nav-cta:hover,.chat-launcher:hover,.settings-toggle:hover,.menu-toggle:hover,.contact-button:hover{transform:translateY(-4px) scale(1.025);box-shadow:inset 0 1px rgba(255,255,255,.7),0 12px 32px rgba(65,159,255,.36);filter:brightness(1.13)}
+input,select,textarea{background:rgba(7,15,51,.48)!important;color:#f6f8ff!important;border:1px solid rgba(178,213,255,.34)!important;border-radius:13px!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.18),0 0 14px rgba(88,151,255,.08)}
+input::placeholder,textarea::placeholder{color:rgba(225,237,255,.6)!important}
+.plan-card{overflow:hidden;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.plan-card:after,.screen-card:after,.contact-button:after{content:"";position:absolute;top:-120%;left:-45%;width:38%;height:340%;transform:rotate(32deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.19),transparent);transition:left .7s;pointer-events:none}
+.plan-card:hover:after,.screen-card:hover:after,.contact-button:hover:after{left:130%}
+.plan-card:hover,.screen-card:hover{transform:translateY(-9px) rotateX(2deg);box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),0 25px 65px rgba(59,132,255,.23)}
+.plan-card .plan-index:before,.screen-icon:before,.eyebrow:before{content:"✧";display:inline-block;margin-right:9px;color:#b8eaff;text-shadow:0 0 12px #8ad9ff;animation:crystalTwinkle 3s ease-in-out infinite}
+.plan-card:nth-child(2n) .plan-index:before{content:"◇";color:#c5a9ff}
+.plan-lifetime{background:linear-gradient(145deg,rgba(255,237,166,.32),rgba(208,149,38,.22),rgba(255,255,255,.1))!important;border:1px solid rgba(255,225,135,.72)!important;box-shadow:inset 0 1px rgba(255,255,255,.6),0 0 45px rgba(255,199,72,.25)!important}
+.plan-lifetime .plan-index,.plan-lifetime h3,.plan-lifetime .plan-price{color:#ffe8a1!important;text-shadow:0 0 18px rgba(255,203,82,.4)}
+.crystal-contact{display:inline-flex!important;align-items:center;gap:12px;min-width:145px;min-height:58px;padding:13px 18px!important;border-radius:17px!important}
+.crystal-contact svg{width:25px;height:25px;flex:0 0 25px;filter:drop-shadow(0 0 7px rgba(142,218,255,.55))}
+.crystal-contact span{font-weight:700}.crystal-contact b{margin-left:auto;color:#bdeaff}
+.simple-contact{gap:14px}
+.contact-section{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.contact-copy{flex:1 1 260px}.contact-links{flex:1 1 380px}
+.chat-launcher{border-radius:999px!important;padding:12px 19px!important}
+.chat-panel{overflow:hidden}
+.chat-header{background:linear-gradient(120deg,rgba(72,134,255,.25),rgba(171,120,255,.18))}
+.chat-suggestions button{border-radius:12px!important}
+.sagi-chat-widget .chat-avatar{display:grid;place-items:center;border:1px solid rgba(205,237,255,.55);background:linear-gradient(135deg,rgba(111,212,255,.4),rgba(144,117,255,.4));box-shadow:0 0 22px rgba(95,181,255,.3)}
+.hero-person img{filter:drop-shadow(0 14px 32px rgba(83,167,255,.28))}
+.brand-logo{filter:drop-shadow(0 0 16px rgba(105,211,255,.72))}
+section{scroll-margin-top:100px}
+@keyframes crystalTwinkle{0%,100%{opacity:.55;transform:rotate(0) scale(.9)}50%{opacity:1;transform:rotate(45deg) scale(1.22)}}
+@keyframes crystalFloat{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-5px) rotateX(2deg)}}
+.plan-card,.screen-card{animation:crystalFloat 7s ease-in-out infinite}
+.plan-card:nth-child(2n),.screen-card:nth-child(2n){animation-delay:-3.5s}
+@media(prefers-reduced-motion:reduce){.plan-card,.screen-card{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:650px){.contact-section{display:block}.contact-links{margin-top:22px}.crystal-contact{min-width:calc(50% - 8px);justify-content:flex-start}.site-nav{backdrop-filter:blur(18px)}}
