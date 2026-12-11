@@ -157,3 +157,19 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 // Small global helper used by the quick-license form.
 function copySerialToRegister(){const v=document.getElementById("quickSerial")?.value.trim();if(!v){document.getElementById("quickSerial")?.focus();return;}const target=document.getElementById("rSerial");if(target)target.value=v;document.getElementById("register")?.scrollIntoView({behavior:"smooth"});}
+
+/* Always dismiss the page loader: on full load or after a short safety timeout. */
+(function(){
+ const loader=document.getElementById("sagiPageLoader");
+ if(!loader)return;
+ let dismissed=false;
+ const dismiss=()=>{
+  if(dismissed)return;
+  dismissed=true;
+  loader.classList.add("is-hidden");
+  window.setTimeout(()=>loader.remove(),750);
+ };
+ if(document.readyState==="complete")window.setTimeout(dismiss,350);
+ else window.addEventListener("load",()=>window.setTimeout(dismiss,250),{once:true});
+ window.setTimeout(dismiss,5000);
+})();
