@@ -1565,3 +1565,34 @@ input::placeholder{color:var(--crystal-muted)!important}
   }
 }
 
+/* SAGA-SAGI page preloader: brief branded loading, then a clean fade-out. */
+.sagi-page-loader{
+  position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:13px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(48,43,112,.42),rgba(4,7,24,.97) 68%);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease;
+}
+.sagi-page-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-crystal{
+  width:82px;height:82px;display:grid;place-items:center;border-radius:25px;
+  border:1px solid rgba(151,210,255,.62);
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(104,93,255,.12),rgba(0,220,255,.08));
+  box-shadow:0 0 32px rgba(103,112,255,.38),inset 0 1px 0 rgba(255,255,255,.4);
+  transform:perspective(500px) rotateX(12deg) rotateY(-14deg);
+  animation:loaderCrystal 1.8s ease-in-out infinite;
+}
+.loader-crystal span{
+  font-size:57px;line-height:1;font-weight:900;
+  background:linear-gradient(110deg,#ff75f5,#a9a1ff,#61edff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(102,204,255,.65));
+}
+.loader-brand{font-size:23px;font-weight:900;letter-spacing:2px;color:#fff}
+.loader-brand span{color:#8eeaff}
+.loader-caption{font-size:9px;font-weight:800;letter-spacing:2.6px;color:#bfcaff}
+.loader-track{width:150px;height:3px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12);margin-top:8px}
+.loader-track i{display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c45cff,#7e8bff,#54eaff);box-shadow:0 0 12px #69dfff;animation:loaderProgress 1.25s ease-in-out infinite}
+@keyframes loaderCrystal{0%,100%{transform:perspective(500px) rotateX(12deg) rotateY(-14deg) translateY(0)}50%{transform:perspective(500px) rotateX(-8deg) rotateY(14deg) translateY(-8px)}}
+@keyframes loaderProgress{0%{transform:translateX(-115%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.loader-crystal,.loader-track i{animation:none!important}.sagi-page-loader{transition:opacity .2s ease,visibility .2s ease}}
