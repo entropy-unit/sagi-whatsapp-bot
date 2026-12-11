@@ -1484,3 +1484,84 @@ input::placeholder{color:var(--crystal-muted)!important}
 @keyframes premiumCrystalHover{0%,100%{transform:translateY(0) rotateY(-5deg);filter:drop-shadow(0 20px 36px rgba(0,0,0,.26))}50%{transform:translateY(-7px) rotateY(5deg);filter:drop-shadow(0 26px 42px rgba(57,189,255,.2))}}
 @keyframes premiumHaloDrift{to{rotate:360deg}}
 @keyframes premiumSparkle{from{opacity:.48;scale:.82}to{opacity:1;scale:1.18}}
+
+/* Foreground walls: keep the fixed Infinity backdrop visible through them. */
+.dashboard-hero,
+#pricing,
+#premium,
+.sagi-ai-section,
+#screens,
+#verify,
+#register,
+#contact,
+.story-section,
+.features-section,
+.how-section,
+.faq-section {
+  background-color: transparent !important;
+  background-image: linear-gradient(135deg, rgba(8,14,38,.13), rgba(10,18,48,.055) 52%, rgba(16,25,58,.10)) !important;
+  box-shadow: none !important;
+}
+.dashboard-hero {
+  border-color: rgba(164,190,255,.20) !important;
+}
+#premium {
+  border-color: transparent !important;
+}
+.section-pad,
+.pricing-section,
+.screens-section,
+.verify-section,
+.register-section,
+.contact-section {
+  background-color: transparent !important;
+}
+.glass-panel,
+.plan-card,
+.ai-feature,
+.screen-card,
+.verify-panel,
+.register-panel,
+.quick-license,
+.culture-mini,
+.contact-button {
+  background: linear-gradient(135deg, rgba(255,255,255,.035), rgba(255,255,255,.008) 55%, rgba(25,227,255,.012)) !important;
+}
+
+/* Keep the navigation/logo anchored at the top while scrolling. */
+.site-nav {
+  position: sticky !important;
+  top: 8px !important;
+  z-index: 130 !important;
+  transform: none !important;
+  margin-top: 8px !important;
+  margin-bottom: 18px !important;
+  border-color: rgba(180,210,255,.30) !important;
+  background: rgba(5,8,22,.52) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+}
+
+/* Side crystal frame starts below the header so it never touches the logo/nav. */
+.sagi-crystal-frame {
+  inset: 88px 7px 7px !important;
+  z-index: 20 !important;
+  border-radius: 20px !important;
+  pointer-events: none !important;
+}
+.sagi-crystal-frame:before {
+  border-radius: inherit !important;
+}
+@media (max-width: 760px) {
+  .site-nav {
+    position: sticky !important;
+    top: 6px !important;
+    z-index: 130 !important;
+    margin: 6px auto 14px !important;
+  }
+  .sagi-crystal-frame {
+    inset: 82px 4px 4px !important;
+    border-radius: 14px !important;
+  }
+}
+
