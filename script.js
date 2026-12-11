@@ -1,155 +1,156 @@
-// SAGA-SAGI AI - Public website scripts
-let lang = localStorage.getItem("saga_lang") || "en";
-function applyLang() {
-  document.querySelectorAll("[data-en]").forEach(el => {
-    el.textContent = lang === "hi" ? (el.getAttribute("data-hi") || el.getAttribute("data-en")) : el.getAttribute("data-en");
-  });
-  const label = document.getElementById("langLabel");
-  if (label) label.textContent = lang === "hi" ? "English" : "हिंदी";
+// SAGA-SAGI AI storefront interactions — stable, no third-party page translator
+const PLAN_PRICES={"1 Month":199,"3 Months":499,"6 Months":899,"1 Year":1499,"2 Years":2199,"3 Years":2699,"Lifetime":3000};
+let currentPlan="Lifetime",currentAmount=3000,currentPremiumAddon=false;
+const byId=id=>document.getElementById(id);
+function choosePlan(plan){const s=byId("rPlan");if(s)s.value=plan;byId("register")?.scrollIntoView({behavior:"smooth",block:"start"});}
+async function openPay(plan,amount,premiumAddon=false){
+ currentPlan=String(plan);currentPremiumAddon=Boolean(premiumAddon);currentAmount=Number(amount);
+ if(!Number.isSafeInteger(currentAmount)||currentAmount<=0){alert("Invalid plan amount.");return;}
+ byId("payTitle").textContent=currentPlan+(currentPremiumAddon?" + Premium Command Pack":"");
+ byId("payAmount").textContent="₹"+currentAmount.toLocaleString("en-IN");
+ try{
+  const response=await fetch("/api/payment?plan="+encodeURIComponent(currentPlan+(currentPremiumAddon?" + Premium Command Pack":""))+"&amount="+currentAmount);
+  const data=await response.json();if(!response.ok||!data.success||!data.upiLink)throw new Error(data.message||"Payment service unavailable");
+  byId("qrName").textContent=data.upiName||"SAGA-SAGI AI";byId("qrUpiText").textContent=data.maskedUpi||"UPI details are protected";
+  const host=byId("qrCode"),img=byId("qrImg"),status=byId("qrStatus");if(host)host.innerHTML="";
+  if(window.QRCode&&host){host.hidden=false;host.style.display="grid";new QRCode(host,{text:data.upiLink,width:220,height:220,colorDark:"#101010",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});if(img)img.hidden=true;if(status)status.textContent="Scan with any UPI app";}
+  else{if(host)host.style.display="none";if(img){img.hidden=false;img.src="https://quickchart.io/qr?size=240&text="+encodeURIComponent(data.upiLink);img.onerror=()=>{if(status)status.textContent="QR could not load. Please contact support.";};}}
+  byId("payModal").classList.add("show");
+ }catch(e){alert("Payment service unavailable: "+e.message+". Please contact cyberix.code.");}
 }
-function toggleLang() {
-  lang = lang === "hi" ? "en" : "hi";
-  localStorage.setItem("saga_lang", lang); applyLang();
+function closePay(){byId("payModal")?.classList.remove("show");}
+byId("payModal")?.addEventListener("click",e=>{if(e.target.id==="payModal")closePay();});
+async function registerUser(){
+ const name=byId("rName").value.trim(),phone=byId("rPhone").value.trim(),serial=byId("rSerial").value.trim(),plan=byId("rPlan").value,premiumAddon=Boolean(byId("rPremiumAddon")?.checked),result=byId("regResult");
+ if(!name||!phone||!serial){result.textContent="Please complete your name, WhatsApp number and Serial Number.";return;}
+ const base=PLAN_PRICES[plan];if(!base){result.textContent="Please select a valid plan.";return;}
+ const total=base+(premiumAddon?50:0);result.textContent="Creating your registration...";
+ try{
+  const response=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,serial,plan,premiumAddon})});
+  const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Registration failed");
+  result.textContent="Registration saved. Payment approval is manual.";
+  const account=byId("myAccount");if(account){account.style.display="block";account.textContent="Registered: "+name+" · "+plan+" · "+(premiumAddon?"Premium add-on included":"Core license only")+" · Pending verification";}
+  await openPay(plan,total,premiumAddon);
+ }catch(e){result.textContent="Registration error: "+e.message;}
 }
-applyLang();
-
-document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("copy", e => e.preventDefault());
-document.addEventListener("cut", e => e.preventDefault());
-document.addEventListener("dragstart", e => e.preventDefault());
-document.addEventListener("keydown", e => {
-  if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toLowerCase() === "u")) {
-    e.preventDefault(); alert("⛔ Copy Protected by SAGA-SAGI AI");
-  }
+function paymentDone(){
+ const name=byId("rName")?.value.trim()||"Customer",phone=byId("rPhone")?.value.trim()||"";
+ const body=encodeURIComponent("Payment submitted for manual verification.\nName: "+name+"\nWhatsApp: "+phone+"\nPlan: "+currentPlan+"\nPremium Command Pack: "+(currentPremiumAddon?"Yes — 50 AI credits":"No")+"\nAmount: ₹"+currentAmount+"\nI will attach my payment screenshot before sending.");
+ location.href="mailto:cyberix.code@gmail.com?subject="+encodeURIComponent("SAGA-SAGI AI Payment Verification")+"&body="+body;
+ alert("Your email app will open. Attach your payment screenshot and send it. The screenshot is not uploaded automatically.");closePay();
+}
+async function verifyLicense(){
+ const phone=byId("phone").value.trim(),serial=byId("serial").value.trim(),result=byId("result");
+ if(!phone||!serial){result.textContent="Enter your WhatsApp number and Serial Number.";return;}
+ result.textContent="Checking license...";
+ try{const response=await fetch("/api/verify?phone="+encodeURIComponent(phone)+"&serial="+encodeURIComponent(serial));const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"License not found or expired");result.textContent="License active · "+(data.user.name||"Customer")+" · "+data.user.plan+" · "+data.user.status;}
+ catch(e){result.textContent=e.message;}
+}
+function copySerialToRegister(){const v=byId("quickSerial")?.value.trim();if(!v){byId("quickSerial")?.focus();return;}const t=byId("rSerial");if(t)t.value=v;byId("register")?.scrollIntoView({behavior:"smooth"});}
+document.addEventListener("DOMContentLoaded",()=>{
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const hero=document.querySelector(".dashboard-hero"),chatWidget=byId("sagiChatWidget"),chatPanel=byId("chatPanel");
+ // Refresh visual system: rotate both theme and background on every reload.
+ document.documentElement.lang="en-IN";
+ const themeSelect=byId("themeMode");
+ const themes=["midnight","aurora","violet","ice"];
+ const backgrounds=[
+  "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=90"
+ ];
+ const chooseDifferent=(items,key)=>{let previous=Number(sessionStorage.getItem(key)??-1),next=Math.floor(Math.random()*items.length);if(items.length>1&&next===previous)next=(next+1+Math.floor(Math.random()*(items.length-1)))%items.length;sessionStorage.setItem(key,String(next));return items[next];};
+ function setTheme(mode){
+  const actual=mode==="auto"?chooseDifferent(themes,"sagi-last-theme"):mode==="dark"?"midnight":mode==="light"?"ice":mode==="default"?"aurora":mode;
+  document.body.dataset.theme=actual;
+  if(themeSelect)themeSelect.value=mode;
+ }
+ const saved=localStorage.getItem("sagi-theme")||"auto";
+ setTheme(saved);
+ const bg=chooseDifferent(backgrounds,"sagi-last-background");
+ document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');
+ document.body.style.setProperty("--scene-image",'url("'+bg+'")');
+ if(hero)hero.style.setProperty("--hero-scene",'url("'+bg+'")');
+ const fontStyles=[["DM Sans","Playfair Display"],["Outfit","Space Grotesk"],["Manrope","DM Sans"],["Plus Jakarta Sans","Playfair Display"]];
+ const font=chooseDifferent(fontStyles,"sagi-last-font");
+ document.documentElement.style.setProperty("--ui-font",'"'+font[0]+'",sans-serif');
+ document.documentElement.style.setProperty("--display-font",'"'+font[1]+'",serif');
+ document.body.dataset.fontMood=font[0].toLowerCase().replaceAll(" ","-");
+ themeSelect?.addEventListener("change",()=>{localStorage.setItem("sagi-theme",themeSelect.value);setTheme(themeSelect.value);});
+ const languageSelect=byId("languageMode"),defaultLang=localStorage.getItem("sagi-language")||"en-IN";
+ const dictionaries={
+ "en-IN":{"Get Started ↗":"Get Started ↗","CHOOSE YOUR ACCESS":"CHOOSE YOUR ACCESS","MEET YOUR AI COMPANION":"MEET YOUR AI COMPANION","SAGI SPEAKS":"SAGI SPEAKS"},
+ "bn":{"Get Started ↗":"শুরু করুন ↗","CHOOSE YOUR ACCESS":"আপনার পরিকল্পনা বেছে নিন","MEET YOUR AI COMPANION":"আপনার AI সঙ্গীর সঙ্গে পরিচিত হন","SAGI SPEAKS":"সাগি বলছে"},
+ "hi":{"Get Started ↗":"शुरू करें ↗","CHOOSE YOUR ACCESS":"अपना प्लान चुनें","MEET YOUR AI COMPANION":"अपने AI साथी से मिलें","SAGI SPEAKS":"सागी कहती है"},
+ "sat-Olck":{"Get Started ↗":"ᱮᱦᱚᱵ ᱢᱮ ↗","CHOOSE YOUR ACCESS":"ᱟᱢᱟᱜ ᱯᱞᱟᱱ ᱵᱟᱪᱷᱟᱣ ᱢᱮ","MEET YOUR AI COMPANION":"ᱟᱢᱟᱜ AI ᱥᱟᱶ ᱵᱟᱰᱟᱭ ᱢᱮ","SAGI SPEAKS":"Sagi ᱨᱚᱲᱮᱫᱟ"}
+ };
+ function applyLanguage(code){const dict=dictionaries[code]||dictionaries["en-IN"];document.documentElement.lang=code;document.querySelectorAll("a,button,.eyebrow").forEach(el=>{const key=el.dataset.defaultText||(el.dataset.defaultText=el.textContent.trim());if(dict[key])el.textContent=dict[key];});if(languageSelect)languageSelect.value=code;}
+ if(languageSelect){applyLanguage(defaultLang);languageSelect.addEventListener("change",()=>{localStorage.setItem("sagi-language",languageSelect.value);applyLanguage(languageSelect.value);});}
+ // Mobile navigation and settings panel.
+ const menu=byId("menuToggle"),links=byId("mainNavLinks");
+ menu?.addEventListener("click",()=>{const open=links?.classList.toggle("open");menu.setAttribute("aria-expanded",String(Boolean(open)));});
+ links?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
+ const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>settings.hidden=!settings.hidden);byId("settingsClose")?.addEventListener("click",()=>settings.hidden=true);
+ // Ask Sagi knowledge assistant.
+ const messages=byId("chatMessages"),input=byId("sagiChatInput"),chat=byId("chatPanel");
+ byId("chatLauncher")?.addEventListener("click",()=>{chat.hidden=!chat.hidden;});
+ byId("chatClose")?.addEventListener("click",()=>{chat.hidden=true;});
+ const knowledge=[
+  [/saga|sagi|ᱥᱟᱜᱟ|ᱥᱟᱜᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ AI ᱫᱚ cyberXCode ᱨᱮᱭᱟᱜ ᱯᱨᱚᱡᱮᱠᱴ ᱠᱟᱱᱟ᱾ It is a community-centred AI initiative to preserve and share Santal language, culture, history and community knowledge. Everyone is welcome."],
+  [/mission|vision|goal|purpose|ᱞᱟᱹᱠᱛᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ ᱨᱮᱭᱟᱜ ᱞᱟᱹᱠᱛᱤ ᱫᱚ ᱥᱟᱱᱛᱟᱲ ᱯᱟᱹᱨᱥᱤ, ᱥᱚᱢᱟᱡ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱹᱧᱪᱟᱣ ᱟᱨ ᱯᱟᱥᱱᱟᱣ᱾ The long-term vision includes AI chat, learning, creative tools and supported task automation; some are future goals."],
+  [/baha/i,"Baha Parab is associated with flowers, renewal and the relationship between the community and nature. Customs and dates can differ across Santal villages; Sagi should share local knowledge with respect, not present one village's practice as universal."],
+  [/sohrai/i,"Sohrai is a harvest and cattle-related celebration in many communities, with home decoration, art, gratitude and family traditions. The exact rituals differ by region and household."],
+  [/sarhul/i,"Sarhul is a spring festival observed by several Adivasi communities, including Oraon and Munda communities; Santal practices and names can differ. Ask about the specific village or tradition for a more accurate explanation."],
+  [/song|dance|music|ᱱᱟᱪ|ᱥᱮᱨᱮᱧ/i,"Santal songs and dances carry community memory, seasonal rhythms, relationships and celebration. If you share a song name or local context, I can help explain its meaning without claiming every version is the same."],
+  [/culture|santal|santhal|festival|ᱥᱚᱢᱟᱡ/i,"ᱥᱟᱱᱛᱟᱲ ᱥᱚᱢᱟᱡ, Baha, Sohrai, Sarhul, ᱱᱟᱪ, ᱥᱮᱨᱮᱧ, ᱨᱤᱣᱟᱹᱡ, ᱯᱟᱹᱨᱥᱤ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱵᱚᱛ ᱤᱧ ᱥᱟᱦᱟᱭ ᱠᱟᱛᱮᱫᱟ᱾ Customs vary by place and family; tell me the village or topic to narrow it down."],
+  [/plan|price|₹|lifetime|ᱯᱞᱟᱱ/i,"Plans: 1 Month ₹199, 3 Months ₹499, 6 Months ₹899, 1 Year ₹1,499, 2 Years ₹2,199, 3 Years ₹2,699 and Lifetime ₹3,000."],
+  [/payment|pay|qr|upi|ᱯᱮᱢᱮᱱᱴ/i,"ᱯᱮᱢᱮᱱᱴ ᱫᱚ UPI QR ᱛᱮ ᱦᱩᱭᱩᱜᱼᱟ᱾ Admin checks payments manually. QR scan or screenshot does not automatically activate a license; wait for approval."],
+  [/premium|50 credit|₹50/i,"₹50 Premium add-on gives 50 shared credits for supported Premium AI chat and image-generation actions. It is not unlimited and is tied to the main license validity."],
+  [/whatsapp|bot|command/i,"SAGA-SAGI WhatsApp Bot includes AI chat, everyday commands, group tools, moderation, autoreplies and owner controls, depending on the enabled release. The WhatsApp connection runs on Termux or a VPS; Vercel hosts the website and APIs."],
+  [/license|serial|activate|verify/i,"Registration and verification use your name, WhatsApp number and Serial Number. IMEI is not required. Payment is manually reviewed by the admin before license activation."],
+  [/cyber.?x.?code|cyberx|developer|creator/i,"cyberXCode is the creator identity behind SAGA-SAGI, focusing on software development, web experiences, AI tools, automation, open-source learning and responsible technology."],
+  [/entropy|cybersecurity|security/i,"ENTROPY UNIT is a cyber-awareness and digital-safety initiative focused on cybersecurity education, scam awareness, practical skills and responsible technology."],
+  [/linux|termux|android|coding|programming/i,"The learning vision includes beginner-friendly Linux and Termux guidance, Android terminal workflows, programming basics, debugging and open-source collaboration."],
+  [/project|projects|about|ecosystem/i,"The cyberXCode ecosystem includes SAGA-SAGI AI, the SAGA-SAGI WhatsApp Bot, the license and Premium platform, ENTROPY UNIT cyber-awareness, Linux/Termux learning and software/automation experiments. Some features are roadmap goals, not live services yet."],
+  [/contact|support|help/i,"For private account or payment support, contact cyberix.code@gmail.com."]
+ ];
+ function answer(q){const hit=knowledge.find(([re])=>re.test(q));return hit?hit[1]:"ᱡᱚᱦᱟᱨ! ᱤᱧ Sagi ᱠᱟᱱᱟ᱾ Ask me about SAGA-SAGI, Santal culture, plans, payment, Premium, WhatsApp Bot, Serial Number, cyberXCode or ENTROPY UNIT. For account-specific help, contact cyberix.code@gmail.com.";}
+ function send(q){if(!q?.trim()||!messages)return;const user=document.createElement("div");user.className="user-message";user.textContent=q;messages.append(user);const reply=document.createElement("div");reply.className="sagi-message";reply.textContent=answer(q);messages.append(reply);messages.scrollTop=messages.scrollHeight;}
+ byId("sagiChatForm")?.addEventListener("submit",e=>{e.preventDefault();send(input.value);input.value="";});
+ document.querySelectorAll(".chat-suggestions button").forEach(b=>b.addEventListener("click",()=>send(b.dataset.question||b.textContent)));
+ // Dust-particle transition for Sagi's full-body welcome portrait on scroll.
+ const portrait=byId("sagiWelcomePortrait"),canvas=document.querySelector(".sagi-dust-canvas");
+ if(hero&&portrait&&canvas&&!reduce){
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});let particles=[],ready=false,progress=0,raf=0;
+  const resize=()=>{const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);};
+  const build=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!portrait.naturalWidth)return;const src=document.createElement("canvas"),sc=src.getContext("2d",{willReadFrequently:true});src.width=150;src.height=Math.round(150*portrait.naturalHeight/portrait.naturalWidth);sc.drawImage(portrait,0,0,src.width,src.height);const px=sc.getImageData(0,0,src.width,src.height).data,scale=Math.min(w/src.width,h/src.height),ox=(w-src.width*scale)/2,oy=h-src.height*scale;particles=[];for(let y=0;y<src.height;y+=3)for(let x=0;x<src.width;x+=3){const k=(y*src.width+x)*4,a=px[k+3];if(a<80)continue;const angle=Math.random()*Math.PI*2;particles.push({x:ox+x*scale,y:oy+y*scale,dx:Math.cos(angle)*(25+Math.random()*90),dy:-30-Math.random()*160,r:.5+Math.random()*1.2,a:a/255,c:"rgba("+px[k]+","+px[k+1]+","+px[k+2]+",",seed:Math.random()*7});}ready=true;draw();};
+  const draw=()=>{if(!ready)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);for(const p of particles){const e=progress*progress*(3-2*progress),x=p.x+p.dx*e+Math.sin(p.seed+e*5)*10*e,y=p.y+p.dy*e,alpha=p.a*Math.min(1,progress*2.2)*Math.max(0,1-progress);if(alpha<.025)continue;ctx.fillStyle=p.c+alpha+")";ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill();}};
+  const update=()=>{raf=0;const r=hero.getBoundingClientRect();progress=Math.max(0,Math.min(1,-r.top/(Math.max(hero.offsetHeight,innerHeight)*.72)));portrait.style.opacity=String(Math.max(0,1-progress*1.2));draw();};
+  const schedule=()=>{if(!raf)raf=requestAnimationFrame(update);};
+  if(portrait.complete)build();else portrait.addEventListener("load",build,{once:true});
+  addEventListener("scroll",schedule,{passive:true});addEventListener("resize",()=>{resize();schedule();},{passive:true});resize();schedule();
+ }
+ // Reveal cards as they enter view.
+ if(!reduce&&"IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");observer.unobserve(e.target);}}),{threshold:.12});document.querySelectorAll(".plan-card,.screen-card,.culture-mini").forEach((el,i)=>{el.style.transitionDelay=(i%6)*45+"ms";observer.observe(el);});}
 });
 
-let currentPlan = "Lifetime - ₹499";
-let currentAmount = 499;
-async function openPay(plan, amount) {
-  currentPlan = plan; currentAmount = amount;
-  const title = document.getElementById("payTitle");
-  if (title) title.textContent = plan;
-  try {
-    const response = await fetch("/api/payment?plan=" + encodeURIComponent(plan) + "&amount=" + amount);
-    const data = await response.json();
-    if (!response.ok || !data.success || !data.upiLink) throw new Error(data.message || "Payment API error");
-    document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=" + encodeURIComponent(data.upiLink);
-    document.getElementById("qrName").textContent = "Pay to " + (data.upiName || "SAGA SAGI AI");
-    document.getElementById("qrUpiText").textContent = data.maskedUpi || "••••••@upi";
-    document.getElementById("upiText").textContent = data.maskedUpi || "••••••@upi";
-    document.getElementById("payModal").classList.add("show");
-  } catch (error) {
-    alert("Payment service is unavailable. Please contact @cyberix.code.");
-  }
-}
-function closePay() { document.getElementById("payModal").classList.remove("show"); }
-function copyUPI() { alert("Please scan the QR code. The full UPI ID is not displayed."); }
-document.getElementById("payModal")?.addEventListener("click", e => { if (e.target.id === "payModal") closePay(); });
-
-function previewShot(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-    alert("Choose an image smaller than 5 MB."); event.target.value = ""; return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const image = document.getElementById("shotPreview");
-    if (image) { image.src = reader.result; image.style.display = "block"; }
-  };
-  reader.readAsDataURL(file);
-}
-async function registerUser() {
-  const name = document.getElementById("rName").value.trim();
-  const phone = document.getElementById("rPhone").value.trim();
-  const serial = document.getElementById("rSerial").value.trim();
-  const plan = document.getElementById("rPlan").value;
-  const result = document.getElementById("regResult");
-  if (!name || !phone || !serial) { result.textContent = "Please fill Name, Phone and Serial."; return; }
-  result.textContent = "Creating account...";
-  try {
-    const response = await fetch("/api/register", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, phone, serial, plan })
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || "Registration failed");
-    result.textContent = "Account created successfully. Your status is Pending Payment Verification.";
-    const account = document.getElementById("myAccount");
-    if (account) {
-      account.style.display = "block";
-      account.textContent = "Account: " + name + " | " + phone + " | Plan: " + plan + " | Status: Pending Payment Verification";
-    }
-    const mailBody = encodeURIComponent("New registration\nName: " + name + "\nPhone: " + phone + "\nPlan: " + plan + "\nPlease check the Admin panel.");
-    window.location.href = "mailto:cyberix.code@gmail.com?subject=" + encodeURIComponent("SAGA-SAGI AI Registration") + "&body=" + mailBody;
-    const amount = plan.includes("199") ? 199 : plan.includes("999") ? 999 : 499;
-    setTimeout(() => openPay(plan, amount), 900);
-  } catch (error) {
-    result.textContent = "Registration error: " + error.message;
-  }
-}
-function paymentDone() {
-  const name = document.getElementById("rName")?.value || "Customer";
-  const phone = document.getElementById("rPhone")?.value || "";
-  const body = encodeURIComponent("Payment submitted for manual verification.\nName: " + name + "\nPhone: " + phone + "\nPlan: " + currentPlan + "\nAmount: Rs." + currentAmount + "\nI will attach my payment screenshot before sending.");
-  window.location.href = "mailto:cyberix.code@gmail.com?subject=" + encodeURIComponent("SAGA-SAGI AI Payment Verification") + "&body=" + body;
-  alert("Email app opened. Please attach your payment screenshot manually before sending. It has not been uploaded automatically.");
-  closePay();
-}
-
-async function verifyLicense() {
-  const phone = document.getElementById("phone").value.trim();
-  const serial = document.getElementById("serial").value.trim();
-  const result = document.getElementById("result");
-  if (!phone || !serial) { result.textContent = "Enter your phone and serial."; return; }
-  result.textContent = "Checking license...";
-  try {
-    const response = await fetch("/api/verify?phone=" + encodeURIComponent(phone) + "&serial=" + encodeURIComponent(serial));
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || "License not found or expired");
-    result.textContent = "License Active! Welcome " + (data.user.name || "Customer") + " | Plan: " + data.user.plan + " | Status: " + data.user.status;
-  } catch (error) { result.textContent = error.message; }
-}
-async function verifyOwnerLicense() {
-  const keyInput = document.getElementById("ownerLicenseKey");
-  const result = document.getElementById("ownerResult");
-  const ownerKey = keyInput.value.trim();
-  if (!ownerKey) { result.textContent = "Enter Owner Secret Key."; return; }
-  result.textContent = "Verifying Owner Key...";
-  try {
-    const response = await fetch("/api/verify", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ownerKey })
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || "Owner verification failed");
-    result.textContent = "Owner Verified | SAGA-SAGI AI | Lifetime | Permanent";
-    keyInput.value = "";
-  } catch (error) { result.textContent = error.message; }
-}
-function sendMsg(event) {
-  event.preventDefault();
-  const name = document.getElementById("cName").value;
-  const message = document.getElementById("cMsg").value;
-  document.getElementById("cResult").textContent = "Email app opened. Send your message there.";
-  window.location.href = "mailto:cyberix.code@gmail.com?subject=" + encodeURIComponent("SAGA-SAGI AI - " + name) + "&body=" + encodeURIComponent(message);
-}
-
-
-/* SAGA-SAGI touch ripple: lightweight, works with mouse and mobile taps */
+/* Crystal interaction: subtle pointer tilt and touch feedback */
 (function(){
-  if(window.__sagaTouchFxReady) return;
-  window.__sagaTouchFxReady=true;
-  document.addEventListener("pointerdown",function(event){
-    const target=event.target.closest("button,a,.card,.price-card,.contact-card,.lang-btn,.admin-btn");
-    if(!target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect=target.getBoundingClientRect();
-    const ripple=document.createElement("span");
-    ripple.className="touch-ripple";
-    ripple.style.left=(event.clientX-rect.left)+"px";
-    ripple.style.top=(event.clientY-rect.top)+"px";
-    if(getComputedStyle(target).position==="static") target.style.position="relative";
-    target.appendChild(ripple);
-    ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
-  },{passive:true});
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduce)return;
+ const targets=document.querySelectorAll(".plan-card,.screen-card,.contact-button,.quick-license,.verify-panel,.register-panel,.premium-copy,.premium-art,.ai-feature");
+ targets.forEach(el=>{
+  el.addEventListener("pointermove",ev=>{
+   if(ev.pointerType!=="mouse")return;
+   const r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+   el.style.setProperty("--crystal-x",(x*100).toFixed(1)+"%");
+   el.style.setProperty("--crystal-y",(y*100).toFixed(1)+"%");
+   if(el.classList.contains("plan-card")||el.classList.contains("screen-card"))el.style.transform="perspective(900px) translateY(-6px) rotateX("+(-y*4).toFixed(2)+"deg) rotateY("+(x*5).toFixed(2)+"deg)";
+  });
+  el.addEventListener("pointerleave",()=>{el.style.transform="";});
+  el.addEventListener("pointerdown",()=>{el.classList.add("crystal-pressed");});
+  ["pointerup","pointercancel"].forEach(type=>el.addEventListener(type,()=>el.classList.remove("crystal-pressed")));
+ });
 })();

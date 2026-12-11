@@ -66,11 +66,12 @@ async function loadAll() {
   const results = await Promise.allSettled([renderUsers(), renderLicenses(), renderPremiumKeys()]);
   let authorized = true;
   const targets = ["userList", "list", "premiumList"];
+  const columnSpans = [7, 6, 5];
   results.forEach((result, index) => {
     if (result.status === "rejected") {
       const error = result.reason;
       document.getElementById(targets[index]).innerHTML =
-        '<tr><td colspan="6">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
+        '<tr><td colspan="' + columnSpans[index] + '">' + escapeHtml(error.message || "Could not load this list") + '</td></tr>';
       if (error.status === 401) authorized = false;
     }
   });
@@ -84,10 +85,11 @@ async function renderUsers() {
     const phone = String(u.phone || "");
     return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(phone) +
       '</td><td>' + escapeHtml(u.serial) + '</td><td>' + escapeHtml(u.plan) +
+      '</td><td>' + escapeHtml(u.premiumAddonRequested ? "Requested (+₹50)" : "No") +
       '</td><td>' + escapeHtml(u.status) + '</td><td>' +
       '<button class="ok" onclick="approveUser(' + "'" + escapeHtml(phone) + "'" + ')">Approve + Create License</button> ' +
       '<button class="del" onclick="delUser(' + "'" + escapeHtml(phone) + "'" + ')">Delete</button></td></tr>';
-  }).join("") || '<tr><td colspan="6">No registered users yet.</td></tr>';
+  }).join("") || '<tr><td colspan="7">No registered users yet.</td></tr>';
 }
 async function approveUser(phone) {
   try {
