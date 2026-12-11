@@ -50,17 +50,35 @@ function copySerialToRegister(){const v=byId("quickSerial")?.value.trim();if(!v)
 document.addEventListener("DOMContentLoaded",()=>{
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const hero=document.querySelector(".dashboard-hero"),chatWidget=byId("sagiChatWidget"),chatPanel=byId("chatPanel");
- // Ol Chiki-first site labels; no external page translator.
- document.documentElement.lang="sat-Olck";
- // Theme setting: Auto rotates on each fresh visit; explicit choices persist.
- const themeSelect=byId("themeMode"),saved=localStorage.getItem("sagi-theme")||"auto",themes=["midnight","aurora","violet","light"];
- function setTheme(mode){const actual=mode==="auto"?themes[Math.floor(Math.random()*themes.length)]:mode==="dark"?"midnight":mode==="light"?"light":"default";document.body.dataset.theme=actual;if(themeSelect)themeSelect.value=mode;}
- const backgrounds=["https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85"];
- const bg=backgrounds[Math.floor(Math.random()*backgrounds.length)];document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');if(hero)hero.style.backgroundImage='linear-gradient(115deg,rgba(3,8,45,.55),rgba(8,14,68,.48)),url("'+bg+'")';
+ // Refresh visual system: rotate both theme and background on every reload.
+ document.documentElement.lang="en-IN";
+ const themeSelect=byId("themeMode");
+ const themes=["midnight","aurora","violet","ice"];
+ const backgrounds=[
+  "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2200&q=90",
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=90"
+ ];
+ const chooseDifferent=(items,key)=>{let previous=Number(sessionStorage.getItem(key)??-1),next=Math.floor(Math.random()*items.length);if(items.length>1&&next===previous)next=(next+1+Math.floor(Math.random()*(items.length-1)))%items.length;sessionStorage.setItem(key,String(next));return items[next];};
+ function setTheme(mode){
+  const actual=mode==="auto"?chooseDifferent(themes,"sagi-last-theme"):mode==="dark"?"midnight":mode==="light"?"ice":mode==="default"?"aurora":mode;
+  document.body.dataset.theme=actual;
+  if(themeSelect)themeSelect.value=mode;
+ }
+ const saved=localStorage.getItem("sagi-theme")||"auto";
+ setTheme(saved);
+ const bg=chooseDifferent(backgrounds,"sagi-last-background");
+ document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');
+ document.body.style.setProperty("--scene-image",'url("'+bg+'")');
+ if(hero)hero.style.setProperty("--hero-scene",'url("'+bg+'")');
  const fontStyles=[["DM Sans","Playfair Display"],["Outfit","Space Grotesk"],["Manrope","DM Sans"],["Plus Jakarta Sans","Playfair Display"]];
- const font=fontStyles[Math.floor(Math.random()*fontStyles.length)];document.documentElement.style.setProperty("--ui-font",'"'+font[0]+'",sans-serif');document.documentElement.style.setProperty("--display-font",'"'+font[1]+'",serif');document.body.dataset.fontMood=String(Math.floor(Math.random()*4));
-
- setTheme(saved);themeSelect?.addEventListener("change",()=>{localStorage.setItem("sagi-theme",themeSelect.value);setTheme(themeSelect.value);});
+ const font=chooseDifferent(fontStyles,"sagi-last-font");
+ document.documentElement.style.setProperty("--ui-font",'"'+font[0]+'",sans-serif');
+ document.documentElement.style.setProperty("--display-font",'"'+font[1]+'",serif');
+ document.body.dataset.fontMood=font[0].toLowerCase().replaceAll(" ","-");
+ themeSelect?.addEventListener("change",()=>{localStorage.setItem("sagi-theme",themeSelect.value);setTheme(themeSelect.value);});
  const languageSelect=byId("languageMode"),defaultLang=localStorage.getItem("sagi-language")||"en-IN";
  const dictionaries={
  "en-IN":{"Get Started ↗":"Get Started ↗","CHOOSE YOUR ACCESS":"CHOOSE YOUR ACCESS","MEET YOUR AI COMPANION":"MEET YOUR AI COMPANION","SAGI SPEAKS":"SAGI SPEAKS"},
