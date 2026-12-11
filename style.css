@@ -1451,3 +1451,11 @@ input::placeholder{color:var(--crystal-muted)!important}
 /* Loader: show briefly, then clear the first overlay without blocking the site. */
 .sagi-intro{pointer-events:none;will-change:opacity,transform}
 .sagi-intro.out{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .65s ease,transform .8s ease,visibility .65s ease!important}
+
+/* Transparent crystal-glass finish for all content blocks and cards. */
+.glass-panel,.plan-card,.premium-copy,.premium-art,.ai-feature,.screen-card,.contact-button,.verify-panel,.register-panel,.quick-license,.culture-mini,.chat-panel,.settings-panel,.modal-box,.card,.price-card,.contact-card,.verify-box,.register-box,.panel,.login-box{
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 48%,rgba(25,227,255,.018) 100%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+  backdrop-filter:blur(26px) saturate(165%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -10px 24px rgba(255,255,255,.012),0 18px 48px rgba(0,0,0,.18)!important;
+}
