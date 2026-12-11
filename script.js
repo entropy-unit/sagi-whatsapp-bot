@@ -117,3 +117,22 @@ document.addEventListener("DOMContentLoaded",()=>{
  // Reveal cards as they enter view.
  if(!reduce&&"IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");observer.unobserve(e.target);}}),{threshold:.12});document.querySelectorAll(".plan-card,.screen-card,.culture-mini").forEach((el,i)=>{el.style.transitionDelay=(i%6)*45+"ms";observer.observe(el);});}
 });
+
+/* Crystal interaction: subtle pointer tilt and touch feedback */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduce)return;
+ const targets=document.querySelectorAll(".plan-card,.screen-card,.contact-button,.quick-license,.verify-panel,.register-panel,.premium-copy,.premium-art,.ai-feature");
+ targets.forEach(el=>{
+  el.addEventListener("pointermove",ev=>{
+   if(ev.pointerType!=="mouse")return;
+   const r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+   el.style.setProperty("--crystal-x",(x*100).toFixed(1)+"%");
+   el.style.setProperty("--crystal-y",(y*100).toFixed(1)+"%");
+   if(el.classList.contains("plan-card")||el.classList.contains("screen-card"))el.style.transform="perspective(900px) translateY(-6px) rotateX("+(-y*4).toFixed(2)+"deg) rotateY("+(x*5).toFixed(2)+"deg)";
+  });
+  el.addEventListener("pointerleave",()=>{el.style.transform="";});
+  el.addEventListener("pointerdown",()=>{el.classList.add("crystal-pressed");});
+  ["pointerup","pointercancel"].forEach(type=>el.addEventListener(type,()=>el.classList.remove("crystal-pressed")));
+ });
+})();
