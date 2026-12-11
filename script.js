@@ -49,16 +49,27 @@ async function verifyLicense(){
 function copySerialToRegister(){const v=byId("quickSerial")?.value.trim();if(!v){byId("quickSerial")?.focus();return;}const t=byId("rSerial");if(t)t.value=v;byId("register")?.scrollIntoView({behavior:"smooth"});}
 document.addEventListener("DOMContentLoaded",()=>{
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- // Place Sagi chat inside the hero's right glass column, like the supplied reference.
  const hero=document.querySelector(".dashboard-hero"),chatWidget=byId("sagiChatWidget"),chatPanel=byId("chatPanel");
- if(hero&&chatWidget){hero.appendChild(chatWidget);chatWidget.classList.add("hero-chat-docked");}
- if(chatPanel){chatPanel.hidden=false;}
  // Ol Chiki-first site labels; no external page translator.
  document.documentElement.lang="sat-Olck";
  // Theme setting: Auto rotates on each fresh visit; explicit choices persist.
- const themeSelect=byId("themeMode"),saved=localStorage.getItem("sagi-theme")||"auto",themes=["midnight","aurora","violet"];
+ const themeSelect=byId("themeMode"),saved=localStorage.getItem("sagi-theme")||"auto",themes=["midnight","aurora","violet","light"];
  function setTheme(mode){const actual=mode==="auto"?themes[Math.floor(Math.random()*themes.length)]:mode==="dark"?"midnight":mode==="light"?"light":"default";document.body.dataset.theme=actual;if(themeSelect)themeSelect.value=mode;}
+ const backgrounds=["https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2000&q=85","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85"];
+ const bg=backgrounds[Math.floor(Math.random()*backgrounds.length)];document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');
+ const fontStyles=[["DM Sans","Playfair Display"],["Outfit","Space Grotesk"],["Manrope","DM Sans"],["Plus Jakarta Sans","Playfair Display"]];
+ const font=fontStyles[Math.floor(Math.random()*fontStyles.length)];document.documentElement.style.setProperty("--ui-font",'"'+font[0]+'",sans-serif');document.documentElement.style.setProperty("--display-font",'"'+font[1]+'",serif');document.body.dataset.fontMood=String(Math.floor(Math.random()*4));
+
  setTheme(saved);themeSelect?.addEventListener("change",()=>{localStorage.setItem("sagi-theme",themeSelect.value);setTheme(themeSelect.value);});
+ const languageSelect=byId("languageMode"),defaultLang=localStorage.getItem("sagi-language")||"en-IN";
+ const dictionaries={
+ "en-IN":{"Get Started ↗":"Get Started ↗","CHOOSE YOUR ACCESS":"CHOOSE YOUR ACCESS","MEET YOUR AI COMPANION":"MEET YOUR AI COMPANION","SAGI SPEAKS":"SAGI SPEAKS"},
+ "bn":{"Get Started ↗":"শুরু করুন ↗","CHOOSE YOUR ACCESS":"আপনার পরিকল্পনা বেছে নিন","MEET YOUR AI COMPANION":"আপনার AI সঙ্গীর সঙ্গে পরিচিত হন","SAGI SPEAKS":"সাগি বলছে"},
+ "hi":{"Get Started ↗":"शुरू करें ↗","CHOOSE YOUR ACCESS":"अपना प्लान चुनें","MEET YOUR AI COMPANION":"अपने AI साथी से मिलें","SAGI SPEAKS":"सागी कहती है"},
+ "sat-Olck":{"Get Started ↗":"ᱮᱦᱚᱵ ᱢᱮ ↗","CHOOSE YOUR ACCESS":"ᱟᱢᱟᱜ ᱯᱞᱟᱱ ᱵᱟᱪᱷᱟᱣ ᱢᱮ","MEET YOUR AI COMPANION":"ᱟᱢᱟᱜ AI ᱥᱟᱶ ᱵᱟᱰᱟᱭ ᱢᱮ","SAGI SPEAKS":"Sagi ᱨᱚᱲᱮᱫᱟ"}
+ };
+ function applyLanguage(code){const dict=dictionaries[code]||dictionaries["en-IN"];document.documentElement.lang=code;document.querySelectorAll("a,button,.eyebrow").forEach(el=>{const key=el.dataset.defaultText||(el.dataset.defaultText=el.textContent.trim());if(dict[key])el.textContent=dict[key];});if(languageSelect)languageSelect.value=code;}
+ if(languageSelect){applyLanguage(defaultLang);languageSelect.addEventListener("change",()=>{localStorage.setItem("sagi-language",languageSelect.value);applyLanguage(languageSelect.value);});}
  // Mobile navigation and settings panel.
  const menu=byId("menuToggle"),links=byId("mainNavLinks");
  menu?.addEventListener("click",()=>{const open=links?.classList.toggle("open");menu.setAttribute("aria-expanded",String(Boolean(open)));});
