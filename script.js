@@ -2,7 +2,7 @@
 const PLAN_PRICES={"1 Month":199,"3 Months":499,"6 Months":899,"1 Year":1499,"2 Years":2199,"3 Years":2699,"Lifetime":3000};
 let currentPlan="Lifetime",currentAmount=3000,currentPremiumAddon=false;
 const byId=id=>document.getElementById(id);
-function choosePlan(plan){const s=byId("rPlan");if(s)s.value=plan;byId("register")?.scrollIntoView({behavior:"smooth",block:"start"});}
+function choosePlan(plan){const s=byId("rPlan");if(s)s.value=plan;location.hash="#screen-account";setTimeout(()=>byId("register")?.scrollIntoView({behavior:"smooth",block:"start"}),80);}
 async function openPay(plan,amount,premiumAddon=false){
  currentPlan=String(plan);currentPremiumAddon=Boolean(premiumAddon);currentAmount=Number(amount);
  if(!Number.isSafeInteger(currentAmount)||currentAmount<=0){alert("Invalid plan amount.");return;}
@@ -46,7 +46,7 @@ async function verifyLicense(){
  try{const response=await fetch("/api/verify?phone="+encodeURIComponent(phone)+"&serial="+encodeURIComponent(serial));const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"License not found or expired");result.textContent="License active · "+(data.user.name||"Customer")+" · "+data.user.plan+" · "+data.user.status;}
  catch(e){result.textContent=e.message;}
 }
-function copySerialToRegister(){const v=byId("quickSerial")?.value.trim();if(!v){byId("quickSerial")?.focus();return;}const t=byId("rSerial");if(t)t.value=v;byId("register")?.scrollIntoView({behavior:"smooth"});}
+function copySerialToRegister(){const v=byId("quickSerial")?.value.trim();if(!v){byId("quickSerial")?.focus();return;}const t=byId("rSerial");if(t)t.value=v;location.hash="#screen-account";setTimeout(()=>byId("register")?.scrollIntoView({behavior:"smooth"}),80);}
 document.addEventListener("DOMContentLoaded",()=>{
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const hero=document.querySelector(".dashboard-hero"),chatWidget=byId("sagiChatWidget"),chatPanel=byId("chatPanel");
@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const menu=byId("menuToggle"),links=byId("mainNavLinks");
  menu?.addEventListener("click",()=>{const open=links?.classList.toggle("open");menu.setAttribute("aria-expanded",String(Boolean(open)));});
  links?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
- const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>settings.hidden=!settings.hidden);byId("settingsClose")?.addEventListener("click",()=>settings.hidden=true);
+ const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{location.hash="#screen-settings";});byId("settingsClose")?.addEventListener("click",()=>{location.hash="#screen-home";});
  // Ask Sagi knowledge assistant.
  const messages=byId("chatMessages"),input=byId("sagiChatInput"),chat=byId("chatPanel");
  byId("chatLauncher")?.addEventListener("click",()=>{chat.hidden=!chat.hidden;});
@@ -173,3 +173,65 @@ function copySerialToRegister(){const v=document.getElementById("quickSerial")?.
  else window.addEventListener("load",()=>window.setTimeout(dismiss,250),{once:true});
  window.setTimeout(dismiss,5000);
 })();
+
+
+/* Multi-screen app navigation. Existing forms and API workflows stay in place. */
+document.addEventListener("DOMContentLoaded",()=>{
+ const main=document.querySelector("main");
+ if(!main||document.getElementById("screen-home"))return;
+ const screenDefs=[
+  {id:"home",title:"Home",sections:["home","pricing","premium"]},
+  {id:"account",title:"Login / Register",sections:["verify","register"]},
+  {id:"about",title:"About",sections:["sagi-ai","screens","contact"]},
+  {id:"settings",title:"Settings",sections:[]},
+  {id:"status",title:"Status",sections:[]}
+ ];
+ const screens={};
+ screenDefs.forEach(def=>{
+  const panel=document.createElement("div");
+  panel.className="app-screen";
+  panel.id="screen-"+def.id;
+  panel.dataset.screen=def.id;
+  panel.setAttribute("aria-label",def.title);
+  if(def.id==="settings"){
+   const heading=document.createElement("header");
+   heading.className="screen-intro";
+   heading.innerHTML='<div class="eyebrow">PERSONALIZE YOUR EXPERIENCE</div><h1>App <em>Settings</em></h1><p>Choose your preferred language and visual appearance.</p>';
+   panel.append(heading);
+   const settings=byId("settingsPanel");
+   if(settings){settings.hidden=false;panel.append(settings);}
+  }else if(def.id==="status"){
+   const status=byId("statusPanel");
+   if(status)panel.append(status);
+  }
+  main.append(panel);screens[def.id]=panel;
+ });
+ screenDefs.forEach(def=>def.sections.forEach(id=>{
+  const section=byId(id);if(section)screens[def.id].append(section);
+ }));
+ const routeMap={home:"home",pricing:"home",premium:"home","sagi-ai":"about",screens:"about",contact:"about",verify:"account",register:"account"};
+ const route=()=>{
+  const raw=(location.hash||"#screen-home").slice(1);
+  const legacy=routeMap[raw];
+  const id=raw.startsWith("screen-")?raw.slice(7):(legacy||"home");
+  const active=screens[id]?id:"home";
+  Object.entries(screens).forEach(([key,node])=>{
+   const on=key===active;node.classList.toggle("is-active",on);node.setAttribute("aria-hidden",String(!on));
+  });
+  document.querySelectorAll("[data-screen-link]").forEach(link=>{
+   const on=link.dataset.screenLink===active;link.classList.toggle("is-current",on);if(on)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+  });
+  document.body.dataset.activeScreen=active;
+  if(legacy){requestAnimationFrame(()=>byId(raw)?.scrollIntoView({behavior:"smooth",block:"start"}));}
+  else window.scrollTo({top:0,behavior:"smooth"});
+  const nav=byId("mainNavLinks"),toggle=byId("menuToggle");nav?.classList.remove("open");toggle?.setAttribute("aria-expanded","false");
+ };
+ document.querySelectorAll('a[href^="#"]').forEach(link=>{
+  link.addEventListener("click",()=>{
+   const target=(link.getAttribute("href")||"").slice(1);
+   if(routeMap[target]||target.startsWith("screen-"))setTimeout(route,0);
+  });
+ });
+ window.addEventListener("hashchange",route);
+ route();
+});
