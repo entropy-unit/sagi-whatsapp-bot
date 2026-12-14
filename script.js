@@ -235,3 +235,6 @@ document.addEventListener("DOMContentLoaded",()=>{
  window.addEventListener("hashchange",route);
  route();
 });
+
+/* FAQ navigation opens Sagi help without changing the app screen structure. */
+document.addEventListener("DOMContentLoaded",()=>{document.querySelector("[data-open-faq]")?.addEventListener("click",()=>document.getElementById("chatLauncher")?.click());});
