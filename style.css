@@ -1641,3 +1641,91 @@ input::placeholder{color:var(--crystal-muted)!important}
  .site-footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){.app-screen{animation:none}}
+
+
+/* Navigation is now the primary menu in place of Menu / Get Started controls. */
+.site-nav{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:clamp(12px,2vw,28px)!important;
+  width:min(96%,1440px)!important;
+  min-height:64px!important;
+  padding:8px 12px!important;
+  margin:10px auto 22px!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.site-nav .brand{flex:0 0 auto}
+.site-nav .nav-links{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:clamp(10px,2vw,28px)!important;
+  padding:0!important;
+  margin:0!important;
+  position:static!important;
+  width:auto!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.site-nav .nav-links a{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  padding:9px 2px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:rgba(235,244,255,.88)!important;
+  font-size:clamp(11px,1.05vw,13px)!important;
+  white-space:nowrap!important;
+  text-decoration:none!important;
+}
+.site-nav .nav-links a:hover,
+.site-nav .nav-links a.is-current{
+  color:#fff!important;
+  background:transparent!important;
+  text-shadow:0 0 14px rgba(88,220,255,.72)!important;
+}
+.app-bottom-nav{display:none!important}
+@media(max-width:760px){
+  .site-nav{
+    width:calc(100% - 22px)!important;
+    min-height:0!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+    gap:5px 12px!important;
+    padding:7px 2px!important;
+    margin:7px auto 15px!important;
+    top:0!important;
+  }
+  .site-nav .brand{width:100%;justify-content:center}
+  .site-nav .nav-links{
+    display:flex!important;
+    width:100%!important;
+    flex:1 1 100%!important;
+    justify-content:flex-start!important;
+    gap:clamp(18px,5vw,28px)!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:5px 4px 8px!important;
+    scrollbar-width:none!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .site-nav .nav-links::-webkit-scrollbar{display:none!important}
+  .site-nav .nav-links a{font-size:12px!important;padding:8px 0!important}
+}
