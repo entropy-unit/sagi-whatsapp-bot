@@ -1851,3 +1851,62 @@ body:before{opacity:.72!important;background-image:
 .trial-credentials span,.trial-credentials small{display:block;margin:8px 0;color:#d2e8e8}
 .trial-credentials code{display:block;overflow-wrap:anywhere;margin:10px 0;padding:12px;border-radius:10px;background:rgba(0,0,0,.3);color:#a8f4ff;font-size:14px}
 .trial-credentials button{margin-top:8px}
+
+
+/* Final navigation layout: keep every navigation item on one horizontal row. */
+.site-nav{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+}
+.site-nav .brand{flex:0 0 auto!important;width:auto!important}
+.site-nav .nav-links{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:clamp(6px,1.1vw,14px)!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  white-space:nowrap!important;
+  scrollbar-width:none!important;
+}
+.site-nav .nav-links::-webkit-scrollbar{display:none!important}
+.site-nav .nav-links a{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  min-height:40px!important;
+  padding:8px clamp(8px,1vw,14px)!important;
+  font-size:clamp(10px,.95vw,12px)!important;
+}
+@media(max-width:760px){
+  .site-nav{
+    flex-flow:column nowrap!important;
+    align-items:stretch!important;
+    gap:7px!important;
+  }
+  .site-nav .brand{
+    align-self:center!important;
+    width:auto!important;
+  }
+  .site-nav .nav-links{
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    flex-flow:row nowrap!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    overflow-x:auto!important;
+    padding:6px 2px 9px!important;
+  }
+  .site-nav .nav-links a{
+    flex:0 0 auto!important;
+    min-height:38px!important;
+    padding:8px 11px!important;
+    font-size:11px!important;
+  }
+}
