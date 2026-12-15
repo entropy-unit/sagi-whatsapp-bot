@@ -7,7 +7,7 @@ async function activateTrial(req, res) {
   let phone = "", trialKey = "", licenseKey = "", reserved = false, licenseCreated = false;
   try {
     const name = String(req.body?.name || "").trim().slice(0, 100);
-    phone = String(req.body?.phone || "").replace(/\\D/g, "");
+    phone = String(req.body?.phone || "").replace(/\D/g, "");
     if (!name || !/^[0-9]{8,15}$/.test(phone)) return res.status(400).json({ success: false, message: "Enter a valid name and WhatsApp number including country code." });
     const existing = await getJSON(`saga:license:${phone}`) || await getJSON(`saga:license:+${phone}`);
     if (existing) return res.status(409).json({ success: false, message: "A license already exists for this WhatsApp number. The free trial is for new users only." });
