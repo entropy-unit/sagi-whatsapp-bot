@@ -1853,3 +1853,19 @@ body:before{opacity:.72!important;background-image:
 @media(max-width:1000px){.plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-hero{grid-template-columns:minmax(190px,36%) minmax(0,1fr)!important;grid-template-rows:minmax(480px,auto) auto auto!important}.hero-person{grid-column:1!important;grid-row:1!important;min-height:480px!important}.welcome-heading{grid-column:2!important;grid-row:1!important}.dashboard-copy{grid-column:2!important;grid-row:1!important;margin-top:105px!important}}
 @media(max-width:650px){.site-nav{width:calc(100% - 16px)!important}.site-nav .brand{width:auto!important}.site-nav .nav-links{justify-content:flex-start!important;overflow-x:auto!important;flex-wrap:nowrap!important}.site-nav .nav-links a{min-height:42px!important;padding:8px 11px!important;font-size:11px!important}.dashboard-hero{grid-template-columns:1fr!important;grid-template-rows:auto auto auto auto!important;min-height:0!important;padding:20px 14px 24px!important}.welcome-heading{grid-column:1!important;grid-row:1!important;padding:4px 0!important}.hero-person{grid-column:1!important;grid-row:2!important;min-height:390px!important;height:48vh!important;max-height:500px!important}.dashboard-copy{grid-column:1!important;grid-row:3!important;margin:0!important;padding:12px 6px!important}.quick-license{grid-column:1!important;grid-row:4!important}.hero-culture{grid-column:1!important;grid-row:5!important}.plans-grid{grid-template-columns:1fr!important}.plan-card{min-height:0!important}.pricing-section,.sagi-ai-section,.screens-section,.contact-section{padding:24px 16px!important}.ai-feature{grid-template-columns:1fr!important}.ai-feature-portrait{height:300px!important}}
 @media(prefers-reduced-motion:reduce){.plan-card,.plan-card:before,.plan-card:after{animation:none!important;transition:none!important}}
+
+/* Seven-day free trial offer */
+.free-trial-card{grid-column:1/-1;margin:0 0 26px;padding:clamp(18px,3vw,28px);border:1px solid rgba(90,220,255,.55);border-radius:24px;background:linear-gradient(135deg,rgba(6,34,85,.78),rgba(57,22,115,.62));box-shadow:inset 0 1px rgba(255,255,255,.18),0 0 28px rgba(33,160,255,.16)}
+.free-trial-card h3{margin:8px 0;color:#fff;font-size:clamp(22px,3vw,30px)}
+.free-trial-card h3 em{color:#9cecff;font-style:normal}
+.free-trial-card p{color:#dceaff;line-height:1.6}
+.free-trial-card label{display:block;margin:12px 0 6px;color:#eaf4ff;font-weight:600}
+.free-trial-card input{width:100%;padding:13px 14px;border:1px solid rgba(142,205,255,.42);border-radius:12px;background:rgba(2,12,38,.65);color:#fff;outline:none}
+.free-trial-card input:focus{border-color:#68e2ff;box-shadow:0 0 0 3px rgba(70,196,255,.15)}
+.trial-submit{margin-top:16px;background:linear-gradient(110deg,#12bfe9,#6449ff)!important}
+.trial-submit:disabled{opacity:.6;cursor:wait}
+.trial-credentials{margin-top:16px;padding:16px;border:1px solid rgba(116,255,204,.5);border-radius:16px;background:rgba(4,50,54,.38);color:#eafff8}
+.trial-credentials[hidden]{display:none}
+.trial-credentials span,.trial-credentials small{display:block;margin:8px 0;color:#d2e8e8}
+.trial-credentials code{display:block;overflow-wrap:anywhere;margin:10px 0;padding:12px;border-radius:10px;background:rgba(0,0,0,.3);color:#a8f4ff;font-size:14px}
+.trial-credentials button{margin-top:8px}
