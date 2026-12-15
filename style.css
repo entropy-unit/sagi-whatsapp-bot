@@ -1910,3 +1910,16 @@ body:before{opacity:.72!important;background-image:
     font-size:11px!important;
   }
 }
+
+
+/* Highlight the seven-day trial as the zero-cost entry plan. */
+.plan-card.free-trial-plan{
+  --tier:#43e8ff;
+  position:relative;
+  border:1px solid rgba(67,232,255,.82)!important;
+  background:linear-gradient(145deg,rgba(13,111,145,.38),rgba(17,24,83,.72) 58%,rgba(72,39,145,.38))!important;
+  box-shadow:0 0 28px rgba(40,211,255,.22),inset 0 1px rgba(255,255,255,.22)!important;
+}
+.free-trial-plan .plan-price{color:#9ff5ff!important}
+.free-trial-plan .plan-ribbon{background:linear-gradient(100deg,#1bcce8,#6555ff)!important;color:#fff!important}
+.free-trial-plan .button{width:100%!important;margin-top:10px;text-align:center;text-decoration:none}
