@@ -15,6 +15,8 @@ export default async function handler(req, res) {
   let phone = "";
   let trialKey = "";
   let reserved = false;
+  let licenseCreated = false;
+  let licenseKey = "";
   try {
     const name = String(req.body?.name || "").trim().slice(0, 100);
     phone = normalizePhone(req.body?.phone);
@@ -36,7 +38,9 @@ export default async function handler(req, res) {
 
     const serial = "SAGI-TRIAL-" + randomBytes(12).toString("hex").toUpperCase();
     const { license } = createLicenseRecord({ name, phone, serial, plan: "7 Days Trial" });
-    await setJSON(`saga:license:${phone}`, license);
+    licenseKey = `saga:license:${phone}`;
+    await setJSON(licenseKey, license);
+    licenseCreated = true;
     await addToIndex("saga:users:index", phone);
 
     return res.status(201).json({
@@ -51,6 +55,9 @@ export default async function handler(req, res) {
       }
     });
   } catch (error) {
+    if (licenseCreated && licenseKey) {
+      try { await deleteKey(licenseKey); } catch {}
+    }
     if (reserved && trialKey) {
       try { await deleteKey(trialKey); } catch {}
     }
