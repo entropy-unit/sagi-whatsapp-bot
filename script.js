@@ -20,6 +20,28 @@ async function openPay(plan,amount,premiumAddon=false){
 }
 function closePay(){byId("payModal")?.classList.remove("show");}
 byId("payModal")?.addEventListener("click",e=>{if(e.target.id==="payModal")closePay();});
+async function activateFreeTrial(){
+ const name=byId("trialName")?.value.trim()||"",phone=byId("trialPhone")?.value.trim()||"",result=byId("trialResult"),credentials=byId("trialCredentials");
+ if(!name||!phone){result.textContent="Enter your name and WhatsApp number to start the free trial.";return;}
+ result.textContent="Activating your 7-day free trial...";
+ if(credentials)credentials.hidden=true;
+ const button=document.querySelector(".trial-submit");if(button)button.disabled=true;
+ try{
+  const response=await fetch("/api/trial",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone})});
+  const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Trial activation failed");
+  result.textContent=data.message||"Your free trial is active.";
+  byId("trialSerial").textContent=data.trial.serial;
+  byId("trialExpiry").textContent="Trial ends: "+new Date(data.trial.expiresAt).toLocaleString("en-IN");
+  if(credentials)credentials.hidden=false;
+ }catch(e){result.textContent=e.message;}
+ finally{if(button)button.disabled=false;}
+}
+async function copyTrialSerial(){
+ const serial=byId("trialSerial")?.textContent||"";
+ if(!serial)return;
+ try{await navigator.clipboard.writeText(serial);byId("trialResult").textContent="Serial Number copied. Save it for WhatsApp bot login.";}
+ catch{byId("trialResult").textContent="Please select and copy the Serial Number manually.";}
+}
 async function registerUser(){
  const name=byId("rName").value.trim(),phone=byId("rPhone").value.trim(),serial=byId("rSerial").value.trim(),plan=byId("rPlan").value,premiumAddon=Boolean(byId("rPremiumAddon")?.checked),result=byId("regResult");
  if(!name||!phone||!serial){result.textContent="Please complete your name, WhatsApp number and Serial Number.";return;}
