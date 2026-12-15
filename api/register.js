@@ -1,7 +1,9 @@
-import { setJSON, addToIndex, deleteKey } from "../lib/redis.js";
+import { getJSON, setJSON, addToIndex, deleteKey } from "../lib/redis.js";
+import { randomBytes } from "node:crypto";
+import { createLicenseRecord } from "../lib/license.js";
 import { normalizePlan } from "../lib/license.js";
 
-export default async function handler(req, res) {
+export default async function handler(req, res) {\n  if (req.method === "POST" && req.body?.action === "free-trial") return activateTrial(req, res);
   if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method not allowed" });
   try {
     const { name, phone, serial, plan, premiumAddon = false } = req.body || {};
