@@ -1406,7 +1406,7 @@ section{background-color:transparent!important}
 body{background-color:var(--crystal-bg);color:var(--crystal-text)}
 body:before{opacity:.18}
 #sagiCrystalCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-body>*:not(#sagiCrystalCanvas):not(.sagi-cursor-light):not(.sagi-crystal-frame):not(.sagi-intro){position:relative;z-index:1}
+body>*:not(#sagiCrystalCanvas):not(.sagi-cursor-light):not(.sagi-intro){position:relative;z-index:1}
 .sagi-cursor-light{position:fixed;inset:0;z-index:35;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(430px circle at var(--cx,50%) var(--cy,35%),rgba(25,227,255,.16),rgba(139,92,255,.08) 42%,transparent 72%)}
 .sagi-crystal-frame{position:fixed;z-index:80;inset:7px;border-radius:24px;pointer-events:none;box-shadow:inset 0 0 65px -30px var(--neon-cyan),inset 0 0 0 1px rgba(255,255,255,.12)}
 .sagi-crystal-frame:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--crystal-angle),transparent,var(--neon-cyan),#fff,var(--neon-violet),transparent 48%,var(--neon-magenta),#fff,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:crystal-spin 10s linear infinite;filter:drop-shadow(0 0 7px var(--neon-cyan))}
@@ -1443,10 +1443,10 @@ input::placeholder{color:var(--crystal-muted)!important}
 .site-nav{background:rgba(5,8,22,.68)!important;border:1px solid var(--crystal-line)!important;backdrop-filter:blur(25px) saturate(180%);-webkit-backdrop-filter:blur(25px) saturate(180%);box-shadow:0 16px 55px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.24)}
 .nav-links a{transition:color .25s,text-shadow .25s}.nav-links a:hover{color:var(--neon-cyan)!important;text-shadow:0 0 16px var(--neon-cyan)}
 .site-footer{position:relative;z-index:2;background:rgba(4,7,20,.58)!important;backdrop-filter:blur(18px)}
-.sagi-chat-widget,.settings-panel{z-index:45}.modal{z-index:100}.sagi-crystal-frame{z-index:110}.sagi-intro{z-index:130}
-@media(max-width:760px){.sagi-crystal-frame{inset:4px;border-radius:15px}.sagi-crystal-frame i{width:32px;height:32px}.port.crystal-port{width:150px;right:0;top:15%;opacity:.12}.sagi-cursor-light{display:none}.site-nav{backdrop-filter:blur(20px)}}
+.sagi-chat-widget,.settings-panel{z-index:45}.modal{z-index:100}.sagi-intro{z-index:130}
+@media(max-width:760px){.port.crystal-port{width:150px;right:0;top:15%;opacity:.12}.sagi-cursor-light{display:none}.site-nav{backdrop-filter:blur(20px)}}
 @media(prefers-color-scheme:light){body[data-theme="ice"]{--crystal-glass:rgba(255,255,255,.52);--crystal-line:rgba(80,110,170,.28);--crystal-text:#07152d;--crystal-muted:#53627e}}
-@media(prefers-reduced-motion:reduce){.sagi-crystal-frame:before,.sagi-crystal-frame i,.sagi-intro,.sagi-intro *,.plan-card:after,.premium-copy:after,.premium-art:after,.ai-feature:after,.screen-card:after,.contact-button:after,.verify-panel:after,.register-panel:after,.quick-license:after,.culture-mini:after{animation:none!important;transition:none!important}.port.crystal-port:before,.port.crystal-port:after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.sagi-intro,.sagi-intro *,.plan-card:after,.premium-copy:after,.premium-art:after,.ai-feature:after,.screen-card:after,.contact-button:after,.verify-panel:after,.register-panel:after,.quick-license:after,.culture-mini:after{animation:none!important;transition:none!important}.port.crystal-port:before,.port.crystal-port:after{animation:none!important}}
 
 /* Loader: show briefly, then clear the first overlay without blocking the site. */
 .sagi-intro{pointer-events:none;will-change:opacity,transform}
@@ -1542,27 +1542,9 @@ input::placeholder{color:var(--crystal-muted)!important}
   backdrop-filter: blur(24px) saturate(175%) !important;
 }
 
-/* Side crystal frame starts below the header so it never touches the logo/nav. */
-.sagi-crystal-frame {
-  inset: 88px 7px 7px !important;
-  z-index: 20 !important;
-  border-radius: 20px !important;
-  pointer-events: none !important;
-}
-.sagi-crystal-frame:before {
-  border-radius: inherit !important;
-}
+/* Sticky navigation spacing */
 @media (max-width: 760px) {
-  .site-nav {
-    position: sticky !important;
-    top: 6px !important;
-    z-index: 130 !important;
-    margin: 6px auto 14px !important;
-  }
-  .sagi-crystal-frame {
-    inset: 82px 4px 4px !important;
-    border-radius: 14px !important;
-  }
+  .site-nav { position: sticky !important; top: 6px !important; z-index: 130 !important; margin: 6px auto 14px !important; }
 }
 
 /* SAGA-SAGI page preloader: brief branded loading, then a clean fade-out. */
