@@ -27,7 +27,7 @@ async function activateFreeTrial(){
  if(credentials)credentials.hidden=true;
  const button=document.querySelector(".trial-submit");if(button)button.disabled=true;
  try{
-  const response=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone})});
+  const response=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"free-trial",name,phone})});
   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Trial activation failed");
   result.textContent=data.message||"Your free trial is active.";
   byId("trialSerial").textContent=data.trial.serial;
