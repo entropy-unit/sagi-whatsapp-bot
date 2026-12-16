@@ -2912,3 +2912,29 @@ body:before,body:after{content:none!important;display:none!important;background:
   filter:drop-shadow(0 0 9px rgba(100,205,255,.16));
   animation:bubbleJellyRise var(--bubble-duration,18s) ease-in-out var(--bubble-delay,0s) infinite!important;
 }
+
+
+/* Keep the supplied bubbles tiny, sparse and firmly behind all page content. */
+.jelly-bubbles-layer{
+  z-index:0!important;
+  opacity:1!important;
+  isolation:isolate!important;
+  pointer-events:none!important;
+}
+.jelly-bubbles-layer .jelly-bubble{
+  z-index:0!important;
+  opacity:0!important;
+  filter:drop-shadow(0 0 4px rgba(100,205,255,.10))!important;
+  animation:bubbleQuietBackground var(--bubble-duration,28s) ease-in-out var(--bubble-delay,0s) infinite!important;
+}
+@keyframes bubbleQuietBackground{
+  0%{opacity:0;transform:translate3d(0,8vh,0) scale(.35) rotate(-8deg)}
+  12%{opacity:.07;transform:translate3d(5px,0,0) scale(.48) rotate(5deg)}
+  48%{opacity:.12;transform:translate3d(-7px,-52vh,0) scale(.72) rotate(-6deg)}
+  82%{opacity:.09;transform:translate3d(6px,-96vh,0) scale(.86) rotate(7deg)}
+  100%{opacity:0;transform:translate3d(0,-120vh,0) scale(.9) rotate(-5deg)}
+}
+.site-nav,main{position:relative;z-index:3}
+@media(prefers-reduced-motion:reduce){
+  .jelly-bubbles-layer{display:none!important}
+}
