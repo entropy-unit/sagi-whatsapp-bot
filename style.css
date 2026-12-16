@@ -2890,9 +2890,9 @@ body:before,body:after{content:none!important;display:none!important;background:
 .hero-person{overflow:visible!important}
 .hero-person #sagiWelcomePortrait{position:relative!important;top:-34px!important}
 .hero-infinity{display:flex;align-items:center;justify-content:center}
-.hero-infinity .infinity-logo{display:block;width:clamp(72px,8.5vw,116px);height:clamp(72px,8.5vw,116px);object-fit:contain;filter:drop-shadow(0 0 22px rgba(100,220,255,.62))}
+.hero-infinity .infinity-logo{display:block;width:clamp(216px,25.5vw,348px);height:clamp(216px,25.5vw,348px);object-fit:contain;filter:drop-shadow(0 0 22px rgba(100,220,255,.62))}
 .premium-infinity{display:flex;align-items:center;justify-content:center}
-.premium-infinity img{width:clamp(84px,10vw,122px);height:clamp(84px,10vw,122px);object-fit:contain;filter:drop-shadow(0 0 22px rgba(100,220,255,.65))}
+.premium-infinity img{width:clamp(252px,30vw,366px);height:clamp(252px,30vw,366px);object-fit:contain;filter:drop-shadow(0 0 22px rgba(100,220,255,.65))}
 @media(max-width:650px){.hero-person #sagiWelcomePortrait{top:-22px!important}}
 @media(prefers-reduced-motion:reduce){.jelly-bubbles-layer{display:none!important}}
 
@@ -2957,8 +2957,8 @@ body:before,body:after{content:none!important;display:none!important;background:
 
 /* Responsive sizing for the enlarged infinity brand marks. */
 @media(max-width:760px){
-  .hero-infinity .infinity-logo{width:clamp(66px,11vw,98px);height:clamp(66px,11vw,98px)}
-  .premium-infinity img{width:clamp(76px,13vw,108px);height:clamp(76px,13vw,108px)}
+  .hero-infinity .infinity-logo{width:clamp(198px,33vw,294px);height:clamp(198px,33vw,294px)}
+  .premium-infinity img{width:clamp(228px,39vw,324px);height:clamp(228px,39vw,324px)}
 }
 
 
