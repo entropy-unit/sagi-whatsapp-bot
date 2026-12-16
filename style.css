@@ -2679,3 +2679,9 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
     height:34px!important;max-width:clamp(58px,17vw,76px)!important;
   }
 }
+
+
+/* Slightly shift the main navigation buttons to the left. */
+.site-nav .nav-links{transform:translateX(-8px)!important}
+@media(max-width:760px){.site-nav .nav-links{transform:translateX(-4px)!important}}
+@media(max-width:420px){.site-nav .nav-links{transform:translateX(-3px)!important}}
