@@ -2724,29 +2724,41 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
   :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]){animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important}
 }
 
-/* Full-screen random star twinkles; decorative layer never blocks interaction. */
+/* Bright, colourful full-screen twinkle stars. */
 .twinkle-stars-layer{
-  position:fixed!important;inset:0!important;
-  z-index:2!important;overflow:hidden!important;
-  pointer-events:none!important;user-select:none!important;
-  contain:layout paint!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:9999!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+  isolation:isolate!important;
 }
 .twinkle-stars-layer .twinkle-star{
-  position:absolute!important;display:block!important;
-  object-fit:contain!important;max-width:none!important;
-  opacity:0!important;transform:scale(.35) rotate(-18deg);
-  filter:brightness(0) invert(1) drop-shadow(0 0 3px rgba(190,225,255,.9))
-         drop-shadow(0 0 9px rgba(120,180,255,.8));
-  animation:randomStarTwinkle var(--twinkle-duration,4s) ease-in-out var(--twinkle-delay,0s) infinite both!important;
+  position:absolute!important;
+  display:block!important;
+  object-fit:contain!important;
+  max-width:none!important;
+  opacity:0!important;
+  visibility:visible!important;
+  transform:scale(.12) rotate(-35deg);
+  filter:brightness(0) saturate(100%) invert(78%) sepia(100%) saturate(2200%) hue-rotate(var(--twinkle-hue,0deg))
+    drop-shadow(0 0 4px hsl(var(--twinkle-glow,200deg) 100% 70%))
+    drop-shadow(0 0 11px hsl(var(--twinkle-glow,200deg) 100% 65%));
+  animation:colourTwinkle var(--twinkle-duration,3s) ease-in-out var(--twinkle-delay,0s) infinite!important;
+  animation-play-state:running!important;
   will-change:opacity,transform,filter;
 }
-@keyframes randomStarTwinkle{
-  0%,100%{opacity:0;transform:scale(.28) rotate(-22deg);filter:brightness(0) invert(1) drop-shadow(0 0 1px rgba(190,225,255,.3))}
-  18%{opacity:.12;transform:scale(.55) rotate(-8deg)}
-  42%{opacity:var(--twinkle-peak,.8);transform:scale(1.18) rotate(12deg);filter:brightness(0) invert(1) drop-shadow(0 0 5px rgba(210,235,255,1)) drop-shadow(0 0 16px rgba(120,180,255,.95))}
-  58%{opacity:.72;transform:scale(.92) rotate(4deg)}
-  76%{opacity:.08;transform:scale(.38) rotate(-15deg)}
+@keyframes colourTwinkle{
+  0%,100%{opacity:0;transform:scale(.12) rotate(-35deg)}
+  15%{opacity:.28;transform:scale(.55) rotate(-12deg)}
+  38%{opacity:var(--twinkle-peak,.95);transform:scale(1.3) rotate(18deg)}
+  52%{opacity:.88;transform:scale(.95) rotate(8deg)}
+  72%{opacity:.18;transform:scale(.38) rotate(-18deg)}
 }
 @media(prefers-reduced-motion:reduce){
-  .twinkle-stars-layer .twinkle-star{animation:none!important;opacity:.22!important;transform:scale(.7)!important}
+  .twinkle-stars-layer .twinkle-star{
+    animation:colourTwinkle 4s ease-in-out infinite!important;
+  }
 }
