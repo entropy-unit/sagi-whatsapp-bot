@@ -2617,3 +2617,29 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
 @media(prefers-reduced-motion:reduce){
   .site-nav:after{animation:none!important;opacity:.18!important;left:25%!important}
 }
+
+
+/* Subtle logo scale-up and gentle Sagi idle hop. */
+.site-nav .brand-logo{
+  width:clamp(70px,7.5vw,94px)!important;
+  height:clamp(70px,7.5vw,94px)!important;
+}
+@media(max-width:760px){
+  .site-nav .brand-logo{width:62px!important;height:62px!important}
+}
+.sagi-chat-widget .chat-avatar-image{
+  transform-origin:50% 100%;
+  animation:sagiGentleHop 3.4s ease-in-out infinite!important;
+  will-change:transform;
+}
+@keyframes sagiGentleHop{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  18%{transform:translateY(-2px) rotate(-1deg)}
+  34%{transform:translateY(-8px) rotate(1deg)}
+  48%{transform:translateY(0) rotate(0deg)}
+  58%{transform:translateY(-3px) rotate(-.5deg)}
+  70%{transform:translateY(0) rotate(0deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .sagi-chat-widget .chat-avatar-image{animation:none!important;transform:none!important}
+}
