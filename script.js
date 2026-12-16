@@ -118,8 +118,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.addEventListener("click",event=>{if(menuPanel&&!menuPanel.hidden&&!event.target.closest(".nav-menu-wrap"))closeMenu();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
  byId("navSettingsLink")?.addEventListener("click",()=>{const p=byId("settingsPanel");if(p)p.hidden=false;});
- const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{if(settings)settings.hidden=false;});byId("settingsClose")?.addEventListener("click",()=>{if(settings)settings.hidden=true;});
- const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{location.hash="#screen-settings";});byId("settingsClose")?.addEventListener("click",()=>{location.hash="#screen-home";});
+ byId("settingsToggle")?.addEventListener("click",()=>{location.hash="#screen-settings";});
+ byId("settingsClose")?.addEventListener("click",()=>{location.hash="#screen-home";});
  // Ask Sagi knowledge assistant.
  const messages=byId("chatMessages"),input=byId("sagiChatInput"),chat=byId("chatPanel");
  byId("chatLauncher")?.addEventListener("click",()=>{chat.hidden=!chat.hidden;byId("chatLauncher").setAttribute("aria-expanded",String(!chat.hidden));if(!chat.hidden)input?.focus();});
@@ -194,9 +194,11 @@ document.addEventListener("DOMContentLoaded",()=>{
  const main=document.querySelector("main");
  if(!main||document.getElementById("screen-home"))return;
  const screenDefs=[
-  {id:"home",title:"Home",sections:["home","pricing","premium"]},
-  {id:"account",title:"Login / Register",sections:["verify","register"]},
-  {id:"about",title:"About",sections:["sagi-ai","screens","contact"]},
+  {id:"home",title:"Home",sections:["home"]},
+  {id:"account",title:"Register / Verify",sections:["verify","register"]},
+  {id:"plans",title:"Plans & Pricing",sections:["pricing","premium"]},
+  {id:"about",title:"About SAGA-SAGI",sections:["sagi-ai","screens"]},
+  {id:"help",title:"Help & Contact",sections:["contact"]},
   {id:"settings",title:"Settings",sections:[]},
   {id:"status",title:"Status",sections:[]}
  ];
@@ -223,7 +225,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  screenDefs.forEach(def=>def.sections.forEach(id=>{
   const section=byId(id);if(section)screens[def.id].append(section);
  }));
- const routeMap={home:"home",pricing:"home",premium:"home","sagi-ai":"about",screens:"about",contact:"about",verify:"account",register:"account"};
+ const routeMap={home:"home",pricing:"plans",premium:"plans","sagi-ai":"about",screens:"about",contact:"help",help:"help",verify:"account",register:"account"};
  const route=()=>{
   const raw=(location.hash||"#screen-home").slice(1);
   const legacy=routeMap[raw];
@@ -238,7 +240,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.body.dataset.activeScreen=active;
   if(legacy){requestAnimationFrame(()=>byId(raw)?.scrollIntoView({behavior:"smooth",block:"start"}));}
   else window.scrollTo({top:0,behavior:"smooth"});
-  const nav=byId("mainNavLinks"),toggle=byId("menuToggle");nav?.classList.remove("open");toggle?.setAttribute("aria-expanded","false");
+  const toggle=byId("menuToggle");toggle?.setAttribute("aria-expanded","false");
+  const menuPanel=byId("navMenuPanel");if(menuPanel)menuPanel.hidden=true;
  };
  document.querySelectorAll('a[href^="#"]').forEach(link=>{
   link.addEventListener("click",()=>{
