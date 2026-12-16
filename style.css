@@ -2334,3 +2334,22 @@ html,body{overflow:auto!important}
 
 /* Hard-disable every leftover loader fragment while customization is active. */
 .loader-brand,.loader-caption,.loader-track,.loader-crystal,.sagi-page-loader,#sagiPageLoader,.sagi-intro,[class*="page-loader"],[id*="page-loader"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important}
+
+
+/* Navigation text fallbacks for Plans and Contact, matching the image buttons. */
+.site-nav .nav-text-link{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 1 auto!important;min-width:0!important;min-height:36px!important;padding:0 clamp(4px,.65vw,10px)!important;
+ color:#f4f7ff!important;font-size:clamp(9px,.85vw,12px)!important;font-weight:800!important;
+ letter-spacing:.15px!important;white-space:nowrap!important;border:1px solid rgba(190,220,255,.24)!important;
+ border-radius:999px!important;background:rgba(255,255,255,.055)!important;
+}
+.site-nav .nav-text-link:hover,.site-nav .nav-text-link.is-current{
+ background:rgba(119,164,255,.18)!important;border-color:rgba(190,225,255,.52)!important;
+}
+@media(max-width:760px){
+ .site-nav .nav-text-link{min-height:30px!important;padding:0 4px!important;font-size:9px!important}
+}
+@media(max-width:420px){
+ .site-nav .nav-text-link{min-height:27px!important;padding:0 3px!important;font-size:8px!important;letter-spacing:0!important}
+}
