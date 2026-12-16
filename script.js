@@ -350,3 +350,35 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
+
+
+/* Always-on aurora atmosphere and upward-floating jelly bubbles. */
+(function initAuroraAndJellyBubbles(){
+  const start=()=>{
+    if(!document.querySelector(".aurora-screen")){
+      const aurora=document.createElement("div");
+      aurora.className="aurora-screen";
+      aurora.setAttribute("aria-hidden","true");
+      document.body.appendChild(aurora);
+    }
+    if(!document.querySelector(".jelly-bubbles-layer")){
+      const layer=document.createElement("div");
+      layer.className="jelly-bubbles-layer";
+      layer.setAttribute("aria-hidden","true");
+      const count=24;
+      for(let i=0;i<count;i++){
+        const bubble=document.createElement("span");
+        bubble.className="jelly-bubble";
+        bubble.style.setProperty("--bubble-x",(Math.random()*96+2).toFixed(2)+"%");
+        bubble.style.setProperty("--bubble-size",(18+Math.random()*62).toFixed(0)+"px");
+        bubble.style.setProperty("--bubble-hue",Math.floor(Math.random()*360));
+        bubble.style.setProperty("--bubble-duration",(9+Math.random()*13).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-delay",(-Math.random()*22).toFixed(2)+"s");
+        layer.appendChild(bubble);
+      }
+      document.body.appendChild(layer);
+    }
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
