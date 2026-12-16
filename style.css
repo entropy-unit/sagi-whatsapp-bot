@@ -1923,3 +1923,42 @@ body:before{opacity:.72!important;background-image:
 .free-trial-plan .plan-price{color:#9ff5ff!important}
 .free-trial-plan .plan-ribbon{background:linear-gradient(100deg,#1bcce8,#6555ff)!important;color:#fff!important}
 .free-trial-plan .button{width:100%!important;margin-top:10px;text-align:center;text-decoration:none}
+
+
+/* Curated repository artwork — decorative only; all CTAs remain real HTML controls. */
+.hero-person{position:relative;isolation:isolate}
+.hero-person:after{
+  content:"";position:absolute;inset:3% 1% 0;z-index:2;pointer-events:none;
+  background:url("assets/frame/frame1.png") center/contain no-repeat;
+  opacity:.22;mix-blend-mode:screen;
+}
+.gold-crown{
+  display:block;width:104px;height:82px;margin:4px auto 9px;
+  font-size:0!important;line-height:0;
+  background:url("assets/crown/premiumcrown.png") center/contain no-repeat;
+  filter:drop-shadow(0 0 12px rgba(255,205,75,.72)) drop-shadow(0 0 24px rgba(255,164,24,.36));
+}
+.premium-crystal-stage{isolation:isolate}
+.premium-crystal-stage:after{
+  content:"";position:absolute;inset:4%;z-index:-1;pointer-events:none;
+  background:url("assets/diamond/diamond.png") center/contain no-repeat;
+  opacity:.13;filter:drop-shadow(0 0 28px rgba(90,210,255,.55));
+}
+.culture-story-heading{position:relative;isolation:isolate}
+.culture-story-heading:after{
+  content:"";position:absolute;right:2%;top:50%;width:clamp(74px,10vw,132px);
+  aspect-ratio:1;transform:translateY(-50%);z-index:-1;pointer-events:none;
+  background:url("assets/flower/IMG_COM_202612140608200481.png") center/contain no-repeat;
+  opacity:.2;filter:drop-shadow(0 0 18px rgba(235,151,255,.35));
+}
+.hero-infinity{position:relative}
+.hero-infinity:after{
+  content:"";position:absolute;width:34px;height:34px;right:-18px;top:8%;
+  background:url("assets/twinkle/twinkle1.png") center/contain no-repeat;
+  opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px rgba(120,220,255,.8));
+}
+@media(max-width:650px){
+  .hero-person:after{inset:2% 0 0;opacity:.16}
+  .gold-crown{width:86px;height:68px}
+  .culture-story-heading:after{right:0;top:0;width:72px;transform:none;opacity:.13}
+}
