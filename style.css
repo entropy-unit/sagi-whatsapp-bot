@@ -2643,3 +2643,39 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
 @media(prefers-reduced-motion:reduce){
   .sagi-chat-widget .chat-avatar-image{animation:none!important;transform:none!important}
 }
+
+
+/* Fine-tune navbar proportions: slightly smaller logo, clearer navigation artwork. */
+.site-nav .brand-logo{
+  width:clamp(62px,6.8vw,84px)!important;
+  height:clamp(62px,6.8vw,84px)!important;
+}
+.site-nav .nav-links{
+  gap:clamp(5px,.9vw,14px)!important;
+}
+.site-nav .nav-links a.nav-image-link{
+  height:62px!important;
+  min-height:62px!important;
+  padding:2px 5px!important;
+}
+.site-nav .nav-links .nav-button-image{
+  height:clamp(36px,3.8vw,52px)!important;
+  max-width:clamp(76px,9.5vw,140px)!important;
+}
+@media(max-width:760px){
+  .site-nav .brand-logo{width:54px!important;height:54px!important}
+  .site-nav .nav-links{gap:clamp(4px,1vw,9px)!important}
+  .site-nav .nav-links a.nav-image-link{height:48px!important;min-height:48px!important}
+  .site-nav .nav-links .nav-button-image{
+    height:clamp(32px,5.5vw,42px)!important;
+    max-width:clamp(62px,16vw,92px)!important;
+  }
+}
+@media(max-width:420px){
+  .site-nav .brand-logo{width:48px!important;height:48px!important}
+  .site-nav .nav-links{gap:3px!important}
+  .site-nav .nav-links a.nav-image-link{height:44px!important;min-height:44px!important}
+  .site-nav .nav-links .nav-button-image{
+    height:34px!important;max-width:clamp(58px,17vw,76px)!important;
+  }
+}
