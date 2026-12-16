@@ -379,8 +379,8 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
         bubble.draggable=false;
         bubble.style.setProperty("--bubble-x",(Math.random()*96+2).toFixed(2)+"%");
         bubble.style.setProperty("--bubble-size",(12+Math.random()*18).toFixed(0)+"px");
-        bubble.style.setProperty("--bubble-duration",(20+Math.random()*14).toFixed(2)+"s");
-        bubble.style.setProperty("--bubble-delay",(-Math.random()*34).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-duration",(55+Math.random()*30).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-delay",(-Math.random()*85).toFixed(2)+"s");
         layer.appendChild(bubble);
       }
       document.body.appendChild(layer);
