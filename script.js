@@ -110,10 +110,15 @@ document.addEventListener("DOMContentLoaded",()=>{
  };
  function applyLanguage(code){const dict=dictionaries[code]||dictionaries["en-IN"];document.documentElement.lang=code;document.querySelectorAll("a,button,.eyebrow").forEach(el=>{const key=el.dataset.defaultText||(el.dataset.defaultText=el.textContent.trim());if(dict[key])el.textContent=dict[key];});if(languageSelect)languageSelect.value=code;}
  if(languageSelect){applyLanguage(defaultLang);languageSelect.addEventListener("change",()=>{localStorage.setItem("sagi-language",languageSelect.value);applyLanguage(languageSelect.value);});}
- // Mobile navigation and settings panel.
- const menu=byId("menuToggle"),links=byId("mainNavLinks");
- menu?.addEventListener("click",()=>{const open=links?.classList.toggle("open");menu.setAttribute("aria-expanded",String(Boolean(open)));});
- links?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
+ // Floating image menu and settings panel.
+ const menu=byId("menuToggle"),menuPanel=byId("navMenuPanel");
+ const closeMenu=()=>{if(menuPanel)menuPanel.hidden=true;menu?.setAttribute("aria-expanded","false");};
+ menu?.addEventListener("click",()=>{const opening=Boolean(menuPanel?.hidden);if(menuPanel)menuPanel.hidden=!opening;menu.setAttribute("aria-expanded",String(opening));});
+ menuPanel?.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+ document.addEventListener("click",event=>{if(menuPanel&&!menuPanel.hidden&&!event.target.closest(".nav-menu-wrap"))closeMenu();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
+ byId("navSettingsLink")?.addEventListener("click",()=>{const p=byId("settingsPanel");if(p)p.hidden=false;});
+ const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{if(settings)settings.hidden=false;});byId("settingsClose")?.addEventListener("click",()=>{if(settings)settings.hidden=true;});
  const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{location.hash="#screen-settings";});byId("settingsClose")?.addEventListener("click",()=>{location.hash="#screen-home";});
  // Ask Sagi knowledge assistant.
  const messages=byId("chatMessages"),input=byId("sagiChatInput"),chat=byId("chatPanel");
