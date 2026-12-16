@@ -2908,7 +2908,7 @@ body:before,body:after{content:none!important;display:none!important;background:
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  opacity:.30!important;
+  opacity:.30;
   filter:drop-shadow(0 0 9px rgba(100,205,255,.16));
   animation:bubbleJellyRise var(--bubble-duration,18s) ease-in-out var(--bubble-delay,0s) infinite!important;
 }
@@ -2916,7 +2916,7 @@ body:before,body:after{content:none!important;display:none!important;background:
 
 /* Keep the supplied bubbles tiny, sparse and firmly behind all page content. */
 .jelly-bubbles-layer{
-  z-index:0!important;
+  z-index:2!important;
   opacity:1!important;
   isolation:isolate!important;
   pointer-events:none!important;
@@ -2942,7 +2942,7 @@ body:before,body:after{content:none!important;display:none!important;background:
 
 /* Natural, very slow bubble drift — no jelly wobble, scaling or rotation. */
 .jelly-bubbles-layer .jelly-bubble{
-  opacity:0!important;
+  opacity:0;
   animation:bubbleSlowDrift var(--bubble-duration,70s) linear var(--bubble-delay,0s) infinite!important;
   transform:none!important;
 }
