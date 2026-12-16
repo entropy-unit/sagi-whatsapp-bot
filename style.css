@@ -2010,3 +2010,32 @@ body:before{opacity:.72!important;background-image:
   .sagi-chat-widget .chat-launcher{width:74px!important;height:74px!important;min-height:74px!important}
   .sagi-chat-widget .chat-avatar-image{width:70px!important;height:70px!important;flex-basis:70px!important}
 }
+
+
+/* Remove every residual square/glass layer around the floating bot image. */
+.sagi-chat-widget .chat-launcher,
+.sagi-chat-widget .chat-launcher:hover,
+.sagi-chat-widget .chat-launcher:active{
+  background:transparent!important;
+  border:0!important;
+  outline-offset:5px;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  filter:none!important;
+  transform:none!important;
+}
+.sagi-chat-widget .chat-launcher::before,
+.sagi-chat-widget .chat-launcher::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+.sagi-chat-widget .chat-avatar-image{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
