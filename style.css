@@ -2880,3 +2880,18 @@ body:before,body:after{content:none!important;display:none!important;background:
  .site-nav .menu-toggle{width:48px!important;height:48px!important}
 }
 @media(prefers-reduced-motion:reduce){.aurora-screen,.jelly-bubble{animation:none!important}.jelly-bubbles-layer{display:none!important}}
+
+
+/* Fix animated atmosphere visibility and ensure bubble keyframes can animate. */
+.aurora-screen{z-index:0!important}
+.jelly-bubbles-layer{z-index:2!important;display:block!important;visibility:visible!important}
+.jelly-bubble{opacity:0;transform:translate3d(0,0,0) scale(.16);animation:bubbleJellyRise var(--bubble-duration,18s) ease-in-out var(--bubble-delay,0s) infinite!important}
+.site-nav,main{position:relative;z-index:3}
+.hero-person{overflow:visible!important}
+.hero-person #sagiWelcomePortrait{position:relative!important;top:-34px!important}
+.hero-infinity{display:flex;align-items:center;justify-content:center}
+.hero-infinity .infinity-logo{display:block;width:clamp(64px,8vw,112px);height:clamp(64px,8vw,112px);object-fit:contain;filter:drop-shadow(0 0 18px rgba(100,220,255,.55))}
+.premium-infinity{display:flex;align-items:center;justify-content:center}
+.premium-infinity img{width:clamp(82px,10vw,126px);height:clamp(82px,10vw,126px);object-fit:contain;filter:drop-shadow(0 0 20px rgba(100,220,255,.6))}
+@media(max-width:650px){.hero-person #sagiWelcomePortrait{top:-22px!important}}
+@media(prefers-reduced-motion:reduce){.jelly-bubbles-layer{display:none!important}}
