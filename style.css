@@ -2331,3 +2331,6 @@ body:after{opacity:0!important}
 /* TEMPORARILY DISABLED while the website is being customized. */
 #sagiPageLoader,.sagi-page-loader,.sagi-intro{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important;transition:none!important}
 html,body{overflow:auto!important}
+
+/* Hard-disable every leftover loader fragment while customization is active. */
+.loader-brand,.loader-caption,.loader-track,.loader-crystal,.sagi-page-loader,#sagiPageLoader,.sagi-intro,[class*="page-loader"],[id*="page-loader"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important}
