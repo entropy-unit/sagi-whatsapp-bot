@@ -436,7 +436,7 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
         bubble.style.setProperty("--touch-dx",(Math.cos(angle)*distance).toFixed(1)+"px");
         bubble.style.setProperty("--touch-dy",(-45-Math.random()*125).toFixed(1)+"px");
         bubble.style.setProperty("--touch-duration",(1.05+Math.random()*.8).toFixed(2)+"s");
-        bubble.style.animationDelay:(Math.random()*.18).toFixed(2)+"s";
+        bubble.style.animationDelay=(Math.random()*.18).toFixed(2)+"s";
         layer.appendChild(bubble);
         bubble.addEventListener("animationend",()=>bubble.remove(),{once:true});
       }
