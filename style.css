@@ -1927,11 +1927,7 @@ body:before{opacity:.72!important;background-image:
 
 /* Curated repository artwork — decorative only; all CTAs remain real HTML controls. */
 .hero-person{position:relative;isolation:isolate}
-.hero-person:after{
-  content:"";position:absolute;inset:3% 1% 0;z-index:2;pointer-events:none;
-  background:url("assets/frame/frame1.png") center/contain no-repeat;
-  opacity:.22;mix-blend-mode:screen;
-}
+.hero-person:after{content:none!important;display:none!important}
 .gold-crown{
   display:block;width:104px;height:82px;margin:4px auto 9px;
   font-size:0!important;line-height:0;
@@ -1958,7 +1954,7 @@ body:before{opacity:.72!important;background-image:
   opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px rgba(120,220,255,.8));
 }
 @media(max-width:650px){
-  .hero-person:after{inset:2% 0 0;opacity:.16}
+  .hero-person:after{content:none!important;display:none!important}
   .gold-crown{width:86px;height:68px}
   .culture-story-heading:after{right:0;top:0;width:72px;transform:none;opacity:.13}
 }
@@ -2799,3 +2795,14 @@ body:after{
 @media(prefers-reduced-motion:reduce){
   body:after{animation:none;transform:none;filter:blur(58px) saturate(145%)}
 }
+
+
+/* Pure black base with frame1 artwork moved into the page background. */
+html,body{background:#000!important;background-color:#000!important}
+body{background-image:none!important;isolation:isolate!important}
+body:before{
+  content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;
+  pointer-events:none!important;opacity:.20!important;
+  background:#000 url("assets/frame/frame1.png") center center / min(92vw,900px) auto no-repeat!important;
+}
+body:after{display:none!important;content:none!important;opacity:0!important;animation:none!important}
