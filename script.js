@@ -259,13 +259,13 @@ document.addEventListener("DOMContentLoaded",()=>{
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-open-faq]").forEach(link=>link.addEventListener("click",()=>document.getElementById("chatLauncher")?.click()));});
 
 
-/* Hold-to-stretch rubber interaction: stays stretched until the pointer is physically released. */
+/* Extreme elastic drag: delegated pointer tracking, full travel, and directional shape deformation. */
 (function initRubberButtonPhysics(){
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const selector="button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role='button']";
   let active=null;
-  const finish=(event)=>{
-    if(!active|| (event.pointerId!==undefined&&event.pointerId!==active.pointerId))return;
+  const finish=event=>{
+    if(!active||(event.pointerId!==undefined&&event.pointerId!==active.pointerId))return;
     const el=active.el;
     active=null;
     el.classList.remove("rubber-pressed","rubber-dragging");
@@ -275,48 +275,45 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
     el.style.setProperty("--rubber-sx","1");
     el.style.setProperty("--rubber-sy","1");
     el.style.setProperty("--rubber-angle","0deg");
-    window.setTimeout(()=>el.classList.remove("rubber-return"),900);
+    window.setTimeout(()=>el.classList.remove("rubber-return"),950);
   };
-  document.querySelectorAll(selector).forEach(el=>{
-    if(el.dataset.rubberReady==="true")return;
-    el.dataset.rubberReady="true";
-    el.addEventListener("pointerdown",event=>{
-      if(active)return;
-      if(event.pointerType==="mouse"&&event.button!==0)return;
-      event.preventDefault();
-      active={el,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,dragged:false};
-      el.classList.remove("rubber-return");
-      el.classList.add("rubber-pressed");
-      try{el.setPointerCapture(event.pointerId)}catch(_){}
-    });
-    el.addEventListener("click",event=>{
-      if(el.dataset.rubberDragged==="true"){
-        event.preventDefault();event.stopImmediatePropagation();
-        el.dataset.rubberDragged="false";
-      }
-    },true);
-  });
-  /* Window-level tracking means leaving the button's bounds never releases the stretch. */
+  document.addEventListener("pointerdown",event=>{
+    const el=event.target.closest?.(selector);
+    if(!el||active||(event.pointerType==="mouse"&&event.button!==0))return;
+    active={el,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
+    el.classList.remove("rubber-return");
+    el.classList.add("rubber-pressed");
+    try{el.setPointerCapture(event.pointerId)}catch(_){}
+    if(event.cancelable)event.preventDefault();
+  },true);
   window.addEventListener("pointermove",event=>{
     if(!active||event.pointerId!==active.pointerId)return;
     const {el,startX,startY}=active;
     const dx=event.clientX-startX,dy=event.clientY-startY;
     const distance=Math.hypot(dx,dy);
-    if(distance>5){
-      active.dragged=true;
-      el.dataset.rubberDragged="true";
+    if(distance>4){
       el.classList.remove("rubber-pressed");
       el.classList.add("rubber-dragging");
+      el.dataset.rubberDragged="true";
     }
-    const stretch=1+distance/150;
-    const squeeze=Math.max(.42,1-distance/1100);
-    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    /* No travel cap: button position follows the pointer 1:1. Shape elongates along pull direction. */
+    const stretch=1+distance/48;
+    const squeeze=Math.max(.12,1-distance/420);
+    const angle=distance>1?Math.atan2(dy,dx)*180/Math.PI:0;
     el.style.setProperty("--rubber-x",dx.toFixed(1)+"px");
     el.style.setProperty("--rubber-y",dy.toFixed(1)+"px");
     el.style.setProperty("--rubber-sx",stretch.toFixed(3));
     el.style.setProperty("--rubber-sy",squeeze.toFixed(3));
     el.style.setProperty("--rubber-angle",angle.toFixed(2)+"deg");
-  },{passive:true});
+  },{capture:true,passive:true});
+  document.addEventListener("click",event=>{
+    const el=event.target.closest?.(selector);
+    if(el?.dataset.rubberDragged==="true"){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      el.dataset.rubberDragged="false";
+    }
+  },true);
   window.addEventListener("pointerup",finish,true);
   window.addEventListener("pointercancel",finish,true);
 })();
