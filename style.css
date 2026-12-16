@@ -2794,7 +2794,7 @@ body:before,body:after{content:none!important;display:none!important;background:
 .jelly-bubble{
   position:absolute!important;bottom:-100px!important;left:var(--bubble-x)!important;
   width:var(--bubble-size)!important;height:var(--bubble-size)!important;border-radius:50%!important;
-  opacity:0!important;transform:translate3d(0,0,0) scale(.16)!important;
+  opacity:0;transform:translate3d(0,0,0) scale(.16);
   background:
     radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.95) 0 3%,rgba(255,255,255,.34) 10%,transparent 28%),
     radial-gradient(circle at 68% 75%,hsla(var(--bubble-hue),100%,65%,.12),transparent 55%),
@@ -2852,7 +2852,7 @@ body:before,body:after{content:none!important;display:none!important;background:
 }
 .jelly-bubbles-layer{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;overflow:hidden!important;pointer-events:none!important;isolation:isolate!important}
 .jelly-bubble{
-  bottom:-110px!important;opacity:0!important;
+  bottom:-110px!important;opacity:0;
   border-radius:48% 52% 58% 42%!important;
   background:
     radial-gradient(ellipse at 28% 20%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.38) 11%,transparent 30%),
