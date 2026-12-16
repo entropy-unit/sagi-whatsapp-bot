@@ -2938,3 +2938,18 @@ body:before,body:after{content:none!important;display:none!important;background:
 @media(prefers-reduced-motion:reduce){
   .jelly-bubbles-layer{display:none!important}
 }
+
+
+/* Natural, very slow bubble drift — no jelly wobble, scaling or rotation. */
+.jelly-bubbles-layer .jelly-bubble{
+  opacity:0!important;
+  animation:bubbleSlowDrift var(--bubble-duration,70s) linear var(--bubble-delay,0s) infinite!important;
+  transform:none!important;
+}
+@keyframes bubbleSlowDrift{
+  0%{opacity:0;transform:translate3d(0,12vh,0)!important}
+  8%{opacity:.055}
+  50%{opacity:.09;transform:translate3d(0,-50vh,0)!important}
+  92%{opacity:.055}
+  100%{opacity:0;transform:translate3d(0,-120vh,0)!important}
+}
