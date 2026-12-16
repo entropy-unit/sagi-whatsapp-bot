@@ -2212,3 +2212,17 @@ body:after{opacity:.28!important}
 }
 body:before{background-image:var(--water-wallpaper)!important}
 body:after{opacity:0!important}
+
+
+/* Remove the decorative image behind the navigation buttons. */
+.site-nav .nav-links:before,
+.site-nav .nav-links:after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.site-nav .nav-links{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
