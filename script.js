@@ -365,15 +365,22 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
       const layer=document.createElement("div");
       layer.className="jelly-bubbles-layer";
       layer.setAttribute("aria-hidden","true");
+      const bubbleImages=[
+        "/assets/bubble/bubble1.png","/assets/bubble/bubble2.png",
+        "/assets/bubble/bubble3.png","/assets/bubble/bubble4.png",
+        "/assets/bubble/bubble5.png","/assets/bubble/bubble6.png"
+      ];
       const count=34;
       for(let i=0;i<count;i++){
-        const bubble=document.createElement("span");
+        const bubble=document.createElement("img");
         bubble.className="jelly-bubble";
+        bubble.src=bubbleImages[i%bubbleImages.length];
+        bubble.alt="";
+        bubble.draggable=false;
         bubble.style.setProperty("--bubble-x",(Math.random()*96+2).toFixed(2)+"%");
-        bubble.style.setProperty("--bubble-size",(22+Math.random()*70).toFixed(0)+"px");
-        bubble.style.setProperty("--bubble-hue",Math.floor(Math.random()*360));
-        bubble.style.setProperty("--bubble-duration",(12+Math.random()*12).toFixed(2)+"s");
-        bubble.style.setProperty("--bubble-delay",(-Math.random()*24).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-size",(34+Math.random()*86).toFixed(0)+"px");
+        bubble.style.setProperty("--bubble-duration",(13+Math.random()*13).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-delay",(-Math.random()*26).toFixed(2)+"s");
         layer.appendChild(bubble);
       }
       document.body.appendChild(layer);
