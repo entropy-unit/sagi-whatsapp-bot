@@ -3007,3 +3007,39 @@ body:before,body:after{content:none!important;display:none!important;background:
   .hero-actions{gap:12px!important;flex-wrap:wrap}
   .hero-actions .button,.hero-actions .text-link{min-height:48px!important;padding:12px 18px!important}
 }
+
+
+/* FINAL BUBBLE VISIBILITY + SIZE FIX */
+.jelly-bubbles-layer{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:2!important;
+}
+.jelly-bubbles-layer .jelly-bubble{
+  display:block!important;
+  width:var(--bubble-size,36px)!important;
+  height:var(--bubble-size,36px)!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  opacity:0;
+  filter:drop-shadow(0 0 9px rgba(100,205,255,.24))!important;
+  animation:bubbleSlowDrift var(--bubble-duration,52s) linear var(--bubble-delay,0s) infinite!important;
+}
+@keyframes bubbleSlowDrift{
+  0%{opacity:0;transform:translate3d(0,12vh,0)}
+  8%{opacity:.24}
+  50%{opacity:.32;transform:translate3d(0,-50vh,0)}
+  92%{opacity:.24}
+  100%{opacity:0;transform:translate3d(0,-120vh,0)}
+}
+/* Keep bubbles visible but still on-screen when reduced motion is enabled. */
+@media(prefers-reduced-motion:reduce){
+  .jelly-bubbles-layer{display:block!important;visibility:visible!important}
+  .jelly-bubbles-layer .jelly-bubble{
+    display:block!important;
+    opacity:.24!important;
+    animation:none!important;
+    transform:none!important;
+  }
+}
