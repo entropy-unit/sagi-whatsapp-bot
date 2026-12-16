@@ -1971,3 +1971,42 @@ body:before{opacity:.72!important;background-image:
 .chat-avatar-image{width:46px;height:46px;display:block;flex:0 0 46px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.48);box-shadow:0 0 18px rgba(103,232,249,.3)}
 .chat-launcher:focus-visible,.chat-header button:focus-visible{outline:3px solid #67e8f9;outline-offset:4px}
 @media(max-width:560px){.brand-logo{width:42px!important;height:42px!important}.sagi-chat-widget{right:14px;bottom:14px}.chat-launcher{min-height:58px;padding:7px 14px 7px 8px}.chat-avatar-image{width:42px;height:42px;flex-basis:42px}}
+
+
+/* Floating Sagi avatar only: transparent native button, no pill/block. */
+.sagi-chat-widget .chat-launcher{
+  width:82px!important;
+  height:82px!important;
+  min-height:82px!important;
+  padding:0!important;
+  gap:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  overflow:visible!important;
+}
+.sagi-chat-widget .chat-avatar-image{
+  width:78px!important;
+  height:78px!important;
+  flex:0 0 78px!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:0 5px 22px rgba(0,0,0,.32),0 0 22px rgba(103,232,249,.32)!important;
+}
+.sagi-chat-widget .chat-launcher span,
+.sagi-chat-widget .chat-launcher i{display:none!important}
+.sagi-chat-widget .chat-launcher:focus-visible{
+  outline:2px solid #67e8f9!important;
+  outline-offset:5px!important;
+}
+@media(max-width:560px){
+  .sagi-chat-widget .chat-launcher{width:74px!important;height:74px!important;min-height:74px!important}
+  .sagi-chat-widget .chat-avatar-image{width:70px!important;height:70px!important;flex-basis:70px!important}
+}
