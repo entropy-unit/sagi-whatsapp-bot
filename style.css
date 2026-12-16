@@ -2764,13 +2764,13 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
 }
 
 
-/* Flowing multicolour aurora atmosphere behind the entire page. */
+/* Flowing multicolour aurora atmosphere behind page content, above the base background. */
 body{position:relative;isolation:isolate}
 body:after{
   content:"";
   position:fixed;
   inset:-32%;
-  z-index:-1;
+  z-index:0!important;
   pointer-events:none;
   background:
     radial-gradient(ellipse 34% 24% at 18% 28%,rgba(0,238,255,.30),transparent 72%),
@@ -2780,7 +2780,7 @@ body:after{
     radial-gradient(ellipse 26% 20% at 88% 58%,rgba(83,255,193,.18),transparent 72%);
   background-size:150% 150%;
   filter:blur(58px) saturate(145%);
-  opacity:.78;
+  opacity:.92!important;
   transform:translate3d(0,0,0);
   animation:auroraDrift 24s ease-in-out infinite alternate,
             auroraHue 32s linear infinite;
