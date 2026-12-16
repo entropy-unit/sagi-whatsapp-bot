@@ -2516,3 +2516,17 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
  .site-nav .nav-text-link{font-size:6px!important}
  .site-nav .menu-toggle{width:23px!important;height:23px!important}
 }
+
+
+/* Menu moved to the extreme left; main nav excludes Plans and Contact */
+.site-nav{justify-content:flex-start!important;padding-left:3px!important;padding-right:clamp(5px,1vw,14px)!important}
+.site-nav .nav-menu-wrap{order:0!important;flex:0 0 auto!important;margin:0!important;margin-right:clamp(5px,1vw,14px)!important;align-self:center!important}
+.site-nav .menu-toggle{margin:0!important}
+.site-nav .brand{order:1!important;flex:0 0 auto!important}
+.site-nav .nav-links{order:2!important;flex:1 1 auto!important;justify-content:center!important}
+@media(max-width:760px){
+ .site-nav{padding-left:2px!important;padding-right:3px!important}
+ .site-nav .nav-menu-wrap{margin-right:3px!important}
+ .site-nav .brand{margin-right:2px!important}
+ .site-nav .nav-links{justify-content:space-evenly!important}
+}
