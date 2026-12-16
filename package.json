@@ -1,0 +1,6 @@
+{
+  "name": "saga-sagi-license-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.0.0" }
+}
