@@ -317,7 +317,7 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
   window.addEventListener("pointerup",finish,true);
   window.addEventListener("pointercancel",finish,true);
 })();
-/* Random decorative twinkle stars using the images in assets/twinkle. */
+/* Random, colourful twinkle stars. */
 (function initTwinkleStars(){
   const start=()=>{
     if(document.querySelector(".twinkle-stars-layer"))return;
@@ -325,23 +325,24 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
     layer.className="twinkle-stars-layer";
     layer.setAttribute("aria-hidden","true");
     const starImages=["/assets/twinkle/twinkle1.png"];
-    const count=24;
+    const count=38;
     for(let i=0;i<count;i++){
       const star=document.createElement("img");
       star.className="twinkle-star";
       star.alt="";
       star.decoding="async";
       star.draggable=false;
-      star.src=starImages[Math.floor(Math.random()*starImages.length)];
-      star.style.left=(Math.random()*98+1)+"%";
-      star.style.top=(Math.random()*96+2)+"%";
-      const size=10+Math.random()*25;
+      star.src=starImages[i%starImages.length];
+      star.style.left=(Math.random()*96+2)+"%";
+      star.style.top=(Math.random()*94+3)+"%";
+      const size=9+Math.random()*24;
       star.style.width=size+"px";
       star.style.height=size+"px";
-      star.style.setProperty("--twinkle-delay",(-Math.random()*8)+"s");
-      star.style.setProperty("--twinkle-duration",(2.2+Math.random()*5.5)+"s");
-      star.style.setProperty("--twinkle-peak",(0.48+Math.random()*.52).toFixed(2));
-      star.style.setProperty("--twinkle-hue",(Math.random()*55-25)+"deg");
+      star.style.setProperty("--twinkle-delay",(-Math.random()*7)+"s");
+      star.style.setProperty("--twinkle-duration",(1.5+Math.random()*3.8)+"s");
+      star.style.setProperty("--twinkle-peak",(0.72+Math.random()*.28).toFixed(2));
+      star.style.setProperty("--twinkle-hue",Math.floor(Math.random()*360)+"deg");
+      star.style.setProperty("--twinkle-glow",Math.floor(Math.random()*360)+"deg");
       layer.appendChild(star);
     }
     document.body.appendChild(layer);
