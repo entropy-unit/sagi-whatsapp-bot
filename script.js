@@ -365,15 +365,15 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
       const layer=document.createElement("div");
       layer.className="jelly-bubbles-layer";
       layer.setAttribute("aria-hidden","true");
-      const count=24;
+      const count=34;
       for(let i=0;i<count;i++){
         const bubble=document.createElement("span");
         bubble.className="jelly-bubble";
         bubble.style.setProperty("--bubble-x",(Math.random()*96+2).toFixed(2)+"%");
-        bubble.style.setProperty("--bubble-size",(18+Math.random()*62).toFixed(0)+"px");
+        bubble.style.setProperty("--bubble-size",(22+Math.random()*70).toFixed(0)+"px");
         bubble.style.setProperty("--bubble-hue",Math.floor(Math.random()*360));
-        bubble.style.setProperty("--bubble-duration",(9+Math.random()*13).toFixed(2)+"s");
-        bubble.style.setProperty("--bubble-delay",(-Math.random()*22).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-duration",(12+Math.random()*12).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-delay",(-Math.random()*24).toFixed(2)+"s");
         layer.appendChild(bubble);
       }
       document.body.appendChild(layer);
