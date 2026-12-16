@@ -259,60 +259,64 @@ document.addEventListener("DOMContentLoaded",()=>{
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-open-faq]").forEach(link=>link.addEventListener("click",()=>document.getElementById("chatLauncher")?.click()));});
 
 
-/* Pointer-driven elastic stretch: follows the finger/pointer by its full travel distance. */
+/* Hold-to-stretch rubber interaction: stays stretched until the pointer is physically released. */
 (function initRubberButtonPhysics(){
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const selector="button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role='button']";
+  let active=null;
+  const finish=(event)=>{
+    if(!active|| (event.pointerId!==undefined&&event.pointerId!==active.pointerId))return;
+    const el=active.el;
+    active=null;
+    el.classList.remove("rubber-pressed","rubber-dragging");
+    el.classList.add("rubber-return");
+    el.style.setProperty("--rubber-x","0px");
+    el.style.setProperty("--rubber-y","0px");
+    el.style.setProperty("--rubber-sx","1");
+    el.style.setProperty("--rubber-sy","1");
+    el.style.setProperty("--rubber-angle","0deg");
+    window.setTimeout(()=>el.classList.remove("rubber-return"),900);
+  };
   document.querySelectorAll(selector).forEach(el=>{
     if(el.dataset.rubberReady==="true")return;
     el.dataset.rubberReady="true";
-    let activePointer=null,startX=0,startY=0,dragged=false;
-    const reset=()=>{
-      activePointer=null;
-      el.classList.remove("rubber-pressed","rubber-dragging");
-      el.classList.add("rubber-return");
-      el.style.setProperty("--rubber-x","0px");
-      el.style.setProperty("--rubber-y","0px");
-      el.style.setProperty("--rubber-sx","1");
-      el.style.setProperty("--rubber-sy","1");
-      el.style.setProperty("--rubber-angle","0deg");
-      window.setTimeout(()=>el.classList.remove("rubber-return"),820);
-    };
     el.addEventListener("pointerdown",event=>{
+      if(active)return;
       if(event.pointerType==="mouse"&&event.button!==0)return;
-      activePointer=event.pointerId;startX=event.clientX;startY=event.clientY;dragged=false;
+      event.preventDefault();
+      active={el,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,dragged:false};
       el.classList.remove("rubber-return");
       el.classList.add("rubber-pressed");
       try{el.setPointerCapture(event.pointerId)}catch(_){}
     });
-    el.addEventListener("pointermove",event=>{
-      if(activePointer!==event.pointerId)return;
-      const dx=event.clientX-startX;
-      const dy=event.clientY-startY;
-      const distance=Math.hypot(dx,dy);
-      if(distance>5){
-        dragged=true;
-        el.classList.remove("rubber-pressed");
-        el.classList.add("rubber-dragging");
-      }
-      /* The element tracks the pointer 1:1; stretch grows continuously with drag distance. */
-      const stretch=1+distance/150;
-      const squeeze=Math.max(.58,1-distance/950);
-      const angle=Math.atan2(dy,dx)*180/Math.PI;
-      el.style.setProperty("--rubber-x",dx.toFixed(1)+"px");
-      el.style.setProperty("--rubber-y",dy.toFixed(1)+"px");
-      el.style.setProperty("--rubber-sx",stretch.toFixed(3));
-      el.style.setProperty("--rubber-sy",squeeze.toFixed(3));
-      el.style.setProperty("--rubber-angle",angle.toFixed(2)+"deg");
-    });
     el.addEventListener("click",event=>{
-      if(!dragged)return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      dragged=false;
+      if(el.dataset.rubberDragged==="true"){
+        event.preventDefault();event.stopImmediatePropagation();
+        el.dataset.rubberDragged="false";
+      }
     },true);
-    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,()=>{
-      if(activePointer!==null)reset();
-    }));
   });
+  /* Window-level tracking means leaving the button's bounds never releases the stretch. */
+  window.addEventListener("pointermove",event=>{
+    if(!active||event.pointerId!==active.pointerId)return;
+    const {el,startX,startY}=active;
+    const dx=event.clientX-startX,dy=event.clientY-startY;
+    const distance=Math.hypot(dx,dy);
+    if(distance>5){
+      active.dragged=true;
+      el.dataset.rubberDragged="true";
+      el.classList.remove("rubber-pressed");
+      el.classList.add("rubber-dragging");
+    }
+    const stretch=1+distance/150;
+    const squeeze=Math.max(.42,1-distance/1100);
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    el.style.setProperty("--rubber-x",dx.toFixed(1)+"px");
+    el.style.setProperty("--rubber-y",dy.toFixed(1)+"px");
+    el.style.setProperty("--rubber-sx",stretch.toFixed(3));
+    el.style.setProperty("--rubber-sy",squeeze.toFixed(3));
+    el.style.setProperty("--rubber-angle",angle.toFixed(2)+"deg");
+  },{passive:true});
+  window.addEventListener("pointerup",finish,true);
+  window.addEventListener("pointercancel",finish,true);
 })();
