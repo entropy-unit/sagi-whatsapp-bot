@@ -259,14 +259,14 @@ document.addEventListener("DOMContentLoaded",()=>{
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-open-faq]").forEach(link=>link.addEventListener("click",()=>document.getElementById("chatLauncher")?.click()));});
 
 
-/* Pointer-driven elastic stretch: press for jelly, drag to stretch, release to spring back. */
+/* Pointer-driven elastic stretch: follows the finger/pointer by its full travel distance. */
 (function initRubberButtonPhysics(){
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const selector="button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role='button']";
   document.querySelectorAll(selector).forEach(el=>{
     if(el.dataset.rubberReady==="true")return;
     el.dataset.rubberReady="true";
-    let activePointer=null,startX=0,startY=0;
+    let activePointer=null,startX=0,startY=0,dragged=false;
     const reset=()=>{
       activePointer=null;
       el.classList.remove("rubber-pressed","rubber-dragging");
@@ -275,30 +275,42 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
       el.style.setProperty("--rubber-y","0px");
       el.style.setProperty("--rubber-sx","1");
       el.style.setProperty("--rubber-sy","1");
-      window.setTimeout(()=>el.classList.remove("rubber-return"),680);
+      el.style.setProperty("--rubber-angle","0deg");
+      window.setTimeout(()=>el.classList.remove("rubber-return"),820);
     };
     el.addEventListener("pointerdown",event=>{
       if(event.pointerType==="mouse"&&event.button!==0)return;
-      activePointer=event.pointerId;startX=event.clientX;startY=event.clientY;
+      activePointer=event.pointerId;startX=event.clientX;startY=event.clientY;dragged=false;
       el.classList.remove("rubber-return");
       el.classList.add("rubber-pressed");
       try{el.setPointerCapture(event.pointerId)}catch(_){}
     });
     el.addEventListener("pointermove",event=>{
       if(activePointer!==event.pointerId)return;
-      const dx=Math.max(-34,Math.min(34,event.clientX-startX));
-      const dy=Math.max(-28,Math.min(28,event.clientY-startY));
-      if(Math.abs(dx)+Math.abs(dy)>5){
+      const dx=event.clientX-startX;
+      const dy=event.clientY-startY;
+      const distance=Math.hypot(dx,dy);
+      if(distance>5){
+        dragged=true;
         el.classList.remove("rubber-pressed");
         el.classList.add("rubber-dragging");
       }
-      const sx=1+Math.min(.34,Math.abs(dx)/105+Math.abs(dy)/360);
-      const sy=1+Math.min(.34,Math.abs(dy)/95+Math.abs(dx)/390);
-      el.style.setProperty("--rubber-x",(dx*.28).toFixed(1)+"px");
-      el.style.setProperty("--rubber-y",(dy*.28).toFixed(1)+"px");
-      el.style.setProperty("--rubber-sx",sx.toFixed(3));
-      el.style.setProperty("--rubber-sy",sy.toFixed(3));
+      /* The element tracks the pointer 1:1; stretch grows continuously with drag distance. */
+      const stretch=1+distance/150;
+      const squeeze=Math.max(.58,1-distance/950);
+      const angle=Math.atan2(dy,dx)*180/Math.PI;
+      el.style.setProperty("--rubber-x",dx.toFixed(1)+"px");
+      el.style.setProperty("--rubber-y",dy.toFixed(1)+"px");
+      el.style.setProperty("--rubber-sx",stretch.toFixed(3));
+      el.style.setProperty("--rubber-sy",squeeze.toFixed(3));
+      el.style.setProperty("--rubber-angle",angle.toFixed(2)+"deg");
     });
+    el.addEventListener("click",event=>{
+      if(!dragged)return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dragged=false;
+    },true);
     ["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,()=>{
       if(activePointer!==null)reset();
     }));
