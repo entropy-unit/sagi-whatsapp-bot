@@ -2895,3 +2895,20 @@ body:before,body:after{content:none!important;display:none!important;background:
 .premium-infinity img{width:clamp(82px,10vw,126px);height:clamp(82px,10vw,126px);object-fit:contain;filter:drop-shadow(0 0 20px rgba(100,220,255,.6))}
 @media(max-width:650px){.hero-person #sagiWelcomePortrait{top:-22px!important}}
 @media(prefers-reduced-motion:reduce){.jelly-bubbles-layer{display:none!important}}
+
+
+/* Use the supplied transparent bubble PNG artwork at a subtle 30% opacity. */
+.jelly-bubbles-layer .jelly-bubble{
+  display:block!important;
+  width:var(--bubble-size)!important;
+  height:var(--bubble-size)!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:.30!important;
+  filter:drop-shadow(0 0 9px rgba(100,205,255,.16));
+  animation:bubbleJellyRise var(--bubble-duration,18s) ease-in-out var(--bubble-delay,0s) infinite!important;
+}
