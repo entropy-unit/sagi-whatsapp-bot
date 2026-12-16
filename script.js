@@ -370,7 +370,7 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
         "/assets/bubble/bubble3.png","/assets/bubble/bubble4.png",
         "/assets/bubble/bubble5.png","/assets/bubble/bubble6.png"
       ];
-      const count=10;
+      const count=18;
       for(let i=0;i<count;i++){
         const bubble=document.createElement("img");
         bubble.className="jelly-bubble";
@@ -378,9 +378,9 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
         bubble.alt="";
         bubble.draggable=false;
         bubble.style.setProperty("--bubble-x",(Math.random()*96+2).toFixed(2)+"%");
-        bubble.style.setProperty("--bubble-size",(12+Math.random()*18).toFixed(0)+"px");
-        bubble.style.setProperty("--bubble-duration",(55+Math.random()*30).toFixed(2)+"s");
-        bubble.style.setProperty("--bubble-delay",(-Math.random()*85).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-size",(28+Math.random()*20).toFixed(0)+"px");
+        bubble.style.setProperty("--bubble-duration",(42+Math.random()*26).toFixed(2)+"s");
+        bubble.style.setProperty("--bubble-delay",(-Math.random()*68).toFixed(2)+"s");
         layer.appendChild(bubble);
       }
       document.body.appendChild(layer);
