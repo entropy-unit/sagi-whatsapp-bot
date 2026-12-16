@@ -254,4 +254,4 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 
 /* FAQ navigation opens Sagi help without changing the app screen structure. */
-document.addEventListener("DOMContentLoaded",()=>{document.querySelector("[data-open-faq]")?.addEventListener("click",()=>document.getElementById("chatLauncher")?.click());});
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-open-faq]").forEach(link=>link.addEventListener("click",()=>document.getElementById("chatLauncher")?.click()));});
