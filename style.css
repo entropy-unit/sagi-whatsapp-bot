@@ -2580,3 +2580,40 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
 @media(max-width:390px){
   .site-nav .brand small{display:block!important;font-size:5.5px!important;letter-spacing:0!important}
 }
+
+
+/* Animated diagonal glass reflection sweep */
+.site-nav:after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  top:-35%!important;
+  bottom:-35%!important;
+  left:-42%!important;
+  right:auto!important;
+  width:34%!important;
+  height:auto!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  border-radius:inherit!important;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(255,255,255,.025) 24%,
+    rgba(255,255,255,.16) 39%,
+    rgba(255,255,255,.62) 50%,
+    rgba(190,225,255,.22) 59%,
+    transparent 78%)!important;
+  transform:skewX(-18deg)!important;
+  opacity:0!important;
+  filter:blur(.7px)!important;
+  animation:navReflectionSweep 5.5s ease-in-out infinite!important;
+}
+@keyframes navReflectionSweep{
+  0%,12%{left:-42%;opacity:0;transform:skewX(-18deg) translateX(0)}
+  20%{opacity:.85}
+  58%{opacity:.72}
+  82%,100%{left:112%;opacity:0;transform:skewX(-18deg) translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-nav:after{animation:none!important;opacity:.18!important;left:25%!important}
+}
