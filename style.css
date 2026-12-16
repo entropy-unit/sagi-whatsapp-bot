@@ -2690,10 +2690,11 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
 /* Jelly press + elastic rubber drag interaction for buttons and navigation controls. */
 :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]){
   transform-origin:center;
-  will-change:transform;
+  will-change:translate,scale;
   --rubber-x:0px;--rubber-y:0px;--rubber-sx:1;--rubber-sy:1;
-  transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(var(--rubber-sx),var(--rubber-sy));
-  transition:transform .42s cubic-bezier(.18,.89,.32,1.35),filter .22s ease;
+  translate:var(--rubber-x) var(--rubber-y);
+  scale:var(--rubber-sx) var(--rubber-sy);
+  transition:translate .42s cubic-bezier(.18,.89,.32,1.35),scale .42s cubic-bezier(.18,.89,.32,1.35),filter .22s ease;
   touch-action:pan-y;
 }
 :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]).rubber-pressed{
@@ -2701,21 +2702,20 @@ body{padding-top:clamp(64px,7.5vw,90px)!important}
   filter:saturate(1.22) brightness(1.12);
 }
 :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]).rubber-dragging{
-  animation:none!important;
-  transition:none!important;
+  animation:none!important;transition:none!important;
   filter:saturate(1.3) brightness(1.12) drop-shadow(0 7px 12px rgba(90,190,255,.2));
 }
 :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]).rubber-return{
-  transition:transform .62s cubic-bezier(.16,1.45,.34,1),filter .35s ease!important;
+  transition:translate .62s cubic-bezier(.16,1.45,.34,1),scale .62s cubic-bezier(.16,1.45,.34,1),filter .35s ease!important;
 }
 @keyframes rubberJellyTap{
-  0%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(1,1)}
-  28%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(1.13,.84)}
-  48%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(.91,1.12)}
-  68%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(1.045,.97)}
-  84%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(.985,1.025)}
-  100%{transform:translate3d(var(--rubber-x),var(--rubber-y),0) scale(var(--rubber-sx),var(--rubber-sy))}
+  0%{scale:1 1}
+  28%{scale:1.13 .84}
+  48%{scale:.91 1.12}
+  68%{scale:1.045 .97}
+  84%{scale:.985 1.025}
+  100%{scale:var(--rubber-sx) var(--rubber-sy)}
 }
 @media(prefers-reduced-motion:reduce){
-  :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]){animation:none!important;transition:none!important}
+  :where(button,.button,.nav-image-link,.nav-text-link,.nav-menu-item,.menu-toggle,[role="button"]){animation:none!important;transition:none!important;translate:none!important;scale:1!important}
 }
