@@ -3043,3 +3043,48 @@ body:before,body:after{content:none!important;display:none!important;background:
     transform:none!important;
   }
 }
+
+
+/* POSITIONING REPAIR: the bubbles need a fixed full-screen layer and
+   individual absolute positions; otherwise transform animations move nowhere visible. */
+.jelly-bubbles-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  overflow:hidden!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:2!important;
+  pointer-events:none!important;
+}
+.jelly-bubbles-layer .jelly-bubble{
+  position:absolute!important;
+  left:var(--bubble-x,50%)!important;
+  bottom:-64px!important;
+  top:auto!important;
+  display:block!important;
+  width:var(--bubble-size,36px)!important;
+  height:var(--bubble-size,36px)!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  opacity:0;
+  will-change:transform,opacity;
+  animation:bubbleActualFloat var(--bubble-duration,52s) linear var(--bubble-delay,0s) infinite!important;
+}
+@keyframes bubbleActualFloat{
+  0%{opacity:0;transform:translate3d(0,0,0)}
+  7%{opacity:.24}
+  50%{opacity:.32;transform:translate3d(0,-55vh,0)}
+  92%{opacity:.24}
+  100%{opacity:0;transform:translate3d(0,-115vh,0)}
+}
+/* Keep the requested floating motion even if the device prefers reduced motion. */
+@media(prefers-reduced-motion:reduce){
+  .jelly-bubbles-layer{display:block!important;visibility:visible!important}
+  .jelly-bubbles-layer .jelly-bubble{
+    opacity:0;
+    animation:bubbleActualFloat var(--bubble-duration,52s) linear var(--bubble-delay,0s) infinite!important;
+  }
+}
