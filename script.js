@@ -92,7 +92,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  const saved=localStorage.getItem("sagi-theme")||"auto";
  setTheme(saved);
  const bg=chooseDifferent(backgrounds,"sagi-last-background");
- document.documentElement.style.setProperty("--refresh-background",'url("'+bg+'")');
+ const wallpaper='url("'+bg+'")';
+ document.documentElement.style.setProperty("--refresh-background",wallpaper);
+ document.documentElement.style.setProperty("--water-wallpaper",wallpaper);
  document.body.style.setProperty("--scene-image",'url("'+bg+'")');
  if(hero)hero.style.setProperty("--hero-scene",'url("'+bg+'")');
  const fontStyles=[["DM Sans","Playfair Display"],["Outfit","Space Grotesk"],["Manrope","DM Sans"],["Plus Jakarta Sans","Playfair Display"]];
