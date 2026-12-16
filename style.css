@@ -2073,3 +2073,79 @@ body:before{opacity:.72!important;background-image:
   .site-nav .nav-links a.nav-image-link{min-height:40px!important;padding:1px 4px!important}
   .site-nav .nav-links .nav-button-image{height:34px!important;max-width:104px!important}
 }
+
+
+/* ===== Transparent water-wallpaper appearance refresh ===== */
+html{background:#020617!important}
+body{
+  background:transparent!important;
+  isolation:isolate!important;
+}
+body:before{
+  content:""!important;
+  position:fixed!important;inset:0!important;z-index:-5!important;
+  pointer-events:none!important;opacity:1!important;
+  background-image:linear-gradient(180deg,rgba(2,5,22,.48),rgba(3,7,28,.68)),var(--water-wallpaper)!important;
+  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+body:after{opacity:.28!important}
+.site-nav{
+  position:sticky!important;top:8px!important;z-index:60!important;
+  width:min(98%,1500px)!important;min-height:92px!important;
+  margin:8px auto 16px!important;padding:10px clamp(14px,2.4vw,34px)!important;
+  border:0!important;border-radius:0!important;
+  background: url("assets/buttons/20261217_000046.png") center center / 100% 100% no-repeat!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.site-nav .brand{gap:13px!important}
+.site-nav .brand-logo{
+  width:clamp(64px,7vw,88px)!important;height:clamp(64px,7vw,88px)!important;
+  object-fit:contain!important;
+}
+.site-nav .brand>span{font-size:clamp(18px,2vw,25px)!important;line-height:1.08!important}
+.site-nav .brand small{font-size:10px!important}
+.site-nav .nav-links{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:clamp(6px,1vw,16px)!important;min-width:0!important;
+}
+.site-nav .nav-links a.nav-image-link{
+  flex:0 0 auto!important;min-width:0!important;min-height:58px!important;
+  height:58px!important;padding:2px 4px!important;border:0!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.site-nav .nav-links .nav-button-image{
+  display:block!important;width:auto!important;height:clamp(40px,4.2vw,58px)!important;
+  max-width:clamp(82px,10vw,150px)!important;object-fit:contain!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.site-nav .nav-links a.nav-image-link:hover,
+.site-nav .nav-links a.nav-image-link.is-current{
+  background:rgba(108,224,255,.10)!important;border-radius:12px!important;
+  box-shadow:0 0 20px rgba(82,210,255,.18)!important;
+}
+/* Keep every content surface visually light and see-through over the wallpaper. */
+.dashboard-hero,.pricing-section,.sagi-ai-section,.screens-section,.contact-section,
+.verify-section,.register-section,.verify-panel,.register-panel,.ai-feature,
+.quick-license,.culture-story,.screen-card,.plan-card,.free-trial-card,
+.status-panel,.settings-panel,.modal-box{
+  background:rgba(5,12,39,.16)!important;
+  border-color:rgba(196,218,255,.24)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 14px 42px rgba(0,0,0,.10)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+  backdrop-filter:blur(12px) saturate(135%)!important;
+}
+.plan-card.plan-lifetime{
+  background:rgba(95,63,8,.22)!important;
+  border-color:rgba(255,218,116,.7)!important;
+}
+.site-footer{background:rgba(4,9,30,.12)!important;backdrop-filter:blur(10px)!important}
+@media(max-width:760px){
+ .site-nav{min-height:82px!important;padding:8px 12px!important}
+ .site-nav .brand-logo{width:58px!important;height:58px!important}
+ .site-nav .nav-links{justify-content:flex-start!important;gap:5px!important;padding:4px 2px 8px!important}
+ .site-nav .nav-links a.nav-image-link{min-height:48px!important;height:48px!important}
+ .site-nav .nav-links .nav-button-image{height:38px!important;max-width:100px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-nav,.site-nav *{scroll-behavior:auto!important;transition:none!important}
+}
