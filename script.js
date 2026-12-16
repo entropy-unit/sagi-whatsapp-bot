@@ -317,3 +317,35 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
   window.addEventListener("pointerup",finish,true);
   window.addEventListener("pointercancel",finish,true);
 })();
+/* Random decorative twinkle stars using the images in assets/twinkle. */
+(function initTwinkleStars(){
+  const start=()=>{
+    if(document.querySelector(".twinkle-stars-layer"))return;
+    const layer=document.createElement("div");
+    layer.className="twinkle-stars-layer";
+    layer.setAttribute("aria-hidden","true");
+    const starImages=["/assets/twinkle/twinkle1.png"];
+    const count=24;
+    for(let i=0;i<count;i++){
+      const star=document.createElement("img");
+      star.className="twinkle-star";
+      star.alt="";
+      star.decoding="async";
+      star.draggable=false;
+      star.src=starImages[Math.floor(Math.random()*starImages.length)];
+      star.style.left=(Math.random()*98+1)+"%";
+      star.style.top=(Math.random()*96+2)+"%";
+      const size=10+Math.random()*25;
+      star.style.width=size+"px";
+      star.style.height=size+"px";
+      star.style.setProperty("--twinkle-delay",(-Math.random()*8)+"s");
+      star.style.setProperty("--twinkle-duration",(2.2+Math.random()*5.5)+"s");
+      star.style.setProperty("--twinkle-peak",(0.48+Math.random()*.52).toFixed(2));
+      star.style.setProperty("--twinkle-hue",(Math.random()*55-25)+"deg");
+      layer.appendChild(star);
+    }
+    document.body.appendChild(layer);
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
