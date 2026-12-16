@@ -117,8 +117,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  const settings=byId("settingsPanel");byId("settingsToggle")?.addEventListener("click",()=>{location.hash="#screen-settings";});byId("settingsClose")?.addEventListener("click",()=>{location.hash="#screen-home";});
  // Ask Sagi knowledge assistant.
  const messages=byId("chatMessages"),input=byId("sagiChatInput"),chat=byId("chatPanel");
- byId("chatLauncher")?.addEventListener("click",()=>{chat.hidden=!chat.hidden;});
- byId("chatClose")?.addEventListener("click",()=>{chat.hidden=true;});
+ byId("chatLauncher")?.addEventListener("click",()=>{chat.hidden=!chat.hidden;byId("chatLauncher").setAttribute("aria-expanded",String(!chat.hidden));if(!chat.hidden)input?.focus();});
+ byId("chatClose")?.addEventListener("click",()=>{chat.hidden=true;byId("chatLauncher")?.setAttribute("aria-expanded","false");byId("chatLauncher")?.focus();});
  const knowledge=[
   [/saga|sagi|ᱥᱟᱜᱟ|ᱥᱟᱜᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ AI ᱫᱚ cyberXCode ᱨᱮᱭᱟᱜ ᱯᱨᱚᱡᱮᱠᱴ ᱠᱟᱱᱟ᱾ It is a community-centred AI initiative to preserve and share Santal language, culture, history and community knowledge. Everyone is welcome."],
   [/mission|vision|goal|purpose|ᱞᱟᱹᱠᱛᱤ/i,"ᱥᱟᱜᱟ-ᱥᱟᱜᱤ ᱨᱮᱭᱟᱜ ᱞᱟᱹᱠᱛᱤ ᱫᱚ ᱥᱟᱱᱛᱟᱲ ᱯᱟᱹᱨᱥᱤ, ᱥᱚᱢᱟᱡ ᱟᱨ ᱤᱛᱤᱦᱟᱹᱥ ᱵᱟᱹᱧᱪᱟᱣ ᱟᱨ ᱯᱟᱥᱱᱟᱣ᱾ The long-term vision includes AI chat, learning, creative tools and supported task automation; some are future goals."],
