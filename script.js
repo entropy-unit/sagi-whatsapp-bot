@@ -389,3 +389,59 @@ document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[da
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
+
+
+/* Touch interaction: water ripple rings plus many tiny bubbles at the contact point. */
+(function initTouchWaterEffects(){
+  const start=()=>{
+    if(document.querySelector(".touch-water-layer"))return;
+    const layer=document.createElement("div");
+    layer.className="touch-water-layer";
+    layer.setAttribute("aria-hidden","true");
+    document.body.appendChild(layer);
+    const images=[
+      "/assets/bubble/bubble1.png","/assets/bubble/bubble2.png",
+      "/assets/bubble/bubble3.png","/assets/bubble/bubble4.png",
+      "/assets/bubble/bubble5.png","/assets/bubble/bubble6.png"
+    ];
+    let lastTouch=0;
+    document.addEventListener("pointerdown",event=>{
+      if(event.pointerType!=="touch"&&event.pointerType!=="pen")return;
+      const now=performance.now();
+      if(now-lastTouch<90)return;
+      lastTouch=now;
+      const x=event.clientX,y=event.clientY;
+      const addRipple=className=>{
+        const ring=document.createElement("span");
+        ring.className="touch-water-ripple"+(className?" "+className:"");
+        ring.style.setProperty("--touch-x",x+"px");
+        ring.style.setProperty("--touch-y",y+"px");
+        layer.appendChild(ring);
+        ring.addEventListener("animationend",()=>ring.remove(),{once:true});
+      };
+      addRipple("");
+      addRipple("ripple-two");
+      const count=18;
+      for(let i=0;i<count;i++){
+        const bubble=document.createElement("img");
+        const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.55;
+        const distance=42+Math.random()*105;
+        bubble.className="touch-bubble";
+        bubble.src=images[Math.floor(Math.random()*images.length)];
+        bubble.alt="";
+        bubble.draggable=false;
+        bubble.style.setProperty("--touch-x",x+"px");
+        bubble.style.setProperty("--touch-y",y+"px");
+        bubble.style.setProperty("--touch-size",(7+Math.random()*12).toFixed(1)+"px");
+        bubble.style.setProperty("--touch-dx",(Math.cos(angle)*distance).toFixed(1)+"px");
+        bubble.style.setProperty("--touch-dy",(-45-Math.random()*125).toFixed(1)+"px");
+        bubble.style.setProperty("--touch-duration",(1.05+Math.random()*.8).toFixed(2)+"s");
+        bubble.style.animationDelay:(Math.random()*.18).toFixed(2)+"s";
+        layer.appendChild(bubble);
+        bubble.addEventListener("animationend",()=>bubble.remove(),{once:true});
+      }
+    },{passive:true});
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
